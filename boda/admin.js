@@ -38,3 +38,12 @@ $('remove-music').onclick=async()=>{if(!confirm('¿Eliminar el archivo de músic
 $('export').onclick=()=>{const safe=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};let rows=[['Nombre','Grupo','Asistencia','Mesa','Código','Enlace','Mensaje','Fecha de respuesta'],...state.guests.map(g=>[g.name,g.groupName,labels[g.status],tableById(g.tableId)?.name||'',g.code,linkFor(g),g.note,g.respondedAt?new Date(g.respondedAt*1000).toISOString():''])];const u=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(safe).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));let a=el('a');a.href=u;a.download='Invitados-Marlen-Galiaskar.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};
 function renderAll(){renderSummary();renderGuests();renderTables();renderSettings()}
 load().catch(()=>{show('app',false);show('login')});
+
+const panel=el('article','panel')
+panel.append(el('h3','','Control de entrada'),el('p','','La clave dura 12 horas. Al renovarla se invalida la anterior. Comparte la clave solo con seguridad.'))
+const link=el('a','','Abrir acceso del guardia');link.href='/puerta';link.target='_blank'
+const info=el('p')
+async function issue(stop){if(!confirm(stop?'¿Anular la clave del guardia?':'¿Crear una clave de turno y anular la anterior?'))return
+try{const j=await api('/api/admin/door',{stop});info.textContent=j.key?'Clave de turno · '+j.key:'Acceso revocado'}catch(e){notify(e.message,true)}}
+panel.append(link,info,btn('Crear clave de turno',()=>issue(false)),btn('Revocar',()=>issue(true)))
+$('tab-summary').append(panel)
