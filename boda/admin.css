@@ -14,3 +14,18 @@ body{background:#f8f2eb}.login{min-height:100dvh;display:grid;place-items:center
 .invite-person-name{overflow-wrap:anywhere;display:grid;gap:3px}
 .invite-person-name strong{font-size:.87rem;font-weight:550}
 @media(max-width:500px){.invite-head{align-items:flex-start;flex-direction:column}.invite-head button{width:100%}.invite-person{grid-template-columns:minmax(0,1fr) auto;gap:7px}.invite-person .btn{grid-column:2}.invite-person-name{grid-row:span 2}}
+#tables-list{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.imperial{display:grid;grid-template-columns:minmax(0,1fr) 13% minmax(0,1fr);gap:5px;margin-top:12px}
+.table-runner{margin-top:27px;border:1px solid #c7a375;border-radius:6px;box-shadow:0 4px 10px #52201321,inset 0 0 0 4px #fff6e8;background:radial-gradient(ellipse 7px 9px at center,#a66647 20%,#76253b 65%,transparent 75%) center top/100% 160px repeat-y,linear-gradient(90deg,#f6ead7 30%,#eacda9 30% 34%,#f2dfbf 34% 66%,#eacda9 66% 70%,#f6ead7 70%)}
+.seat-column{min-width:0;display:grid;align-content:start}
+.side-label{height:27px;font-size:12px;color:#764839;text-align:center}
+.seat-block{display:grid;width:100%;margin:0 0 6px;padding:0;border:0;border-radius:8px;box-shadow:inset 0 0 0 1px #d9b996;background:#fff9f0;color:#482123;text-align:left;cursor:pointer}
+.seat-block.chosen{background:#f8e1df;outline:2px solid #85273e}
+.seat{height:100px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:4px;box-sizing:border-box;font:500 13px/1.16 system-ui;overflow-wrap:anywhere;gap:3px}
+.seat+.seat{box-shadow:inset 0 1px #e6d3be}
+.seat:not(:last-child){margin-bottom:6px}
+.seat b,.seat small{font-size:10px;color:#886039}.seat.yes small{color:#386442}.seat.no{background:#eee9e6;color:#766a64}.seat.no small{color:#963146}
+.plan-hint{font-size:13px;min-height:34px}.plan-actions{display:flex;flex-wrap:wrap;gap:4px}
+#tables-list .table-card{min-width:0;padding:12px}
+@media(max-width:1050px){#tables-list{grid-template-columns:1fr}}
+@media(max-width:520px){#tab-tables .panel{padding:9px}#tables-list .table-card{padding:6px}.imperial{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr)}.seat{height:118px;font-size:12px}.plan-actions .btn{padding:8px}}

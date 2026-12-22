@@ -62,6 +62,20 @@ assert.equal((await api('/api/door',{key:shift,pass:familyPass,version:doorCheck
 assert.ok((await api('/api/door',{key:shift,pass:familyPass})).status>=400);
 assert.equal((await api('/api/admin/state',undefined,admin)).data.guests.filter(x=>x.invitationId===inv.id&&x.status==='yes').length,2);
 console.log('PASS family: fixed capacity, one code, names from reserved seats, partial RSVP, outside IDs and over-capacity rejected, confirmed individual door passes.');
+const plan={id:tableId,layout:[[id],[]],previous:null};
+assert.equal((await api('/api/admin/seating',plan)).status,401);
+assert.equal((await api('/api/admin/seating',plan,admin)).status,200);
+assert.equal((await api('/api/admin/seating',plan,admin)).status,409);
+assert.deepEqual((await api('/api/admin/state',undefined,admin)).data.tables[0].layout,plan.layout);
+const ui=fs.readFileSync(new URL('admin.js',import.meta.url),'utf8');
+const arrange=Function(ui.slice(ui.indexOf('function seatGroups'),ui.indexOf('function paintTable'))+';return arrange')();
+for(const sizes of [[2,2,1,2,1,1,2,2,2,1,1,2,1,2,2],[1,2,1,2,2,1,1,2,2,2,2,2,2,4,1]]){
+ const people=sizes.flatMap((n,i)=>Array.from({length:n},(_,j)=>({id:i+'-'+j,groupName:'Grupo '+i,invitationId:i})));
+ const sides=arrange({capacity:people.length},people);
+ assert.deepEqual(sides.map(x=>x.length),[Math.ceil(people.length/2),Math.floor(people.length/2)]);
+ for(const g of people)assert.equal(sides.filter(side=>side.some(x=>x.invitationId===g.invitationId)).length,1);
+ console.log('PASS seats',sides.map(x=>x.length));
+}
 if(process.env.API_ONLY==='1'){server.close();process.exit(0)}
 const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
 const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1});

@@ -94,7 +94,7 @@ async function saveRSVP(e,id,b){
 async function readBody(req){if(req.method!=='POST')throw new Error('Método no permitido.');if(!req.headers.get('Content-Type')?.toLowerCase().startsWith('application/json'))throw new Error('Formato no válido.');const origin=req.headers.get('Origin');if(origin!==new URL(req.url).origin)throw new Error('Origen no autorizado.');const l=Number(req.headers.get('Content-Length')||0);if(l>32768)throw new Error('Solicitud demasiado grande.');const v=await req.text();if(v.length>32768)throw new Error('Solicitud demasiado grande.');const parsed=JSON.parse(v);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('Formato no válido.');return parsed}
 async function adminState(e){
  await importList(e);
- const [gs,ts,settings]=await Promise.all([e.DB.prepare(ROWS_SQL+' ORDER BY '+GROUP_ORDER).all(),e.DB.prepare('SELECT * FROM wedding_tables ORDER BY name COLLATE NOCASE').all(),getSettings(e)]);
+ const [gs,ts,settings]=await Promise.all([e.DB.prepare(ROWS_SQL+' ORDER BY '+GROUP_ORDER).all(),e.DB.prepare('SELECT t.*,s.layout FROM wedding_tables t LEFT JOIN seating s ON t.id=s.table_id ORDER BY t.name COLLATE NOCASE').all(),getSettings(e)]);
  const groups=new Map();
  for(const g of gs.results){const k=g.group_name?'group:'+g.group_name:'guest:'+g.id;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(g)}
  const guests=[],invitations=[];
@@ -105,7 +105,7 @@ async function adminState(e){
  }
  guests.sort((a,b)=>a.name.localeCompare(b.name,'es'));
  invitations.sort((a,b)=>a.name.localeCompare(b.name,'es'));
- return {guests,invitations,tables:ts.results.map(t=>({id:t.id,name:t.name,capacity:t.capacity})),settings};
+ return {guests,invitations,tables:ts.results.map(t=>({id:t.id,name:t.name,capacity:t.capacity,layout:t.layout?JSON.parse(t.layout):null})),settings};
 }
 function validDate(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===v}
 function checkSettings(b){const s={};for(const k of Object.keys(DEFAULTS)){if(k==='showTables'){s[k]=b[k]===true;continue}s[k]=string(b[k],['message','dressNote'].includes(k)?1500:k==='musicUrl'?700:300)}if(!s.name1||!s.name2||!s.city||!s.dress||!validDate(s.date))throw Error('Completa los nombres, fecha, ciudad y vestimenta.');if(s.deadline&&(!validDate(s.deadline)||s.deadline>s.date))throw Error('La fecha límite debe ser válida y anterior o igual a la boda.');for(let k of ['ceremonyTime','partyTime'])if(s[k]&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(s[k]))throw Error('Introduce un horario válido.');if(s.musicUrl){let u;try{u=new URL(s.musicUrl)}catch{}if(!u||u.protocol!=='https:'||u.username||u.password)throw Error('La URL de música debe ser HTTPS y no contener credenciales.')}return s}
@@ -129,6 +129,20 @@ if(path==='/api/admin/door'){const key=random(8);await e.DB.prepare('INSERT OR R
 if(path==='/api/admin/guest/save')return saveGuest(e,b);
 if(path==='/api/admin/guest/delete'){await e.DB.batch([e.DB.prepare('DELETE FROM sessions WHERE guest_id=?').bind(b.id),e.DB.prepare('DELETE FROM guests WHERE id=?').bind(b.id)]);return json({ok:true})}
 if(path==='/api/admin/regenerate'){const rows=await inviteRows(e,b.id);if(!rows.length)return error('Invitación no encontrada.',404);b.id=rows[0].id;const code=codeGen(),hash=await sha(normalizeCode(code)),enc=await encrypt(e,code);const r=await e.DB.batch([e.DB.prepare('DELETE FROM sessions WHERE guest_id=?').bind(b.id),e.DB.prepare('UPDATE guests SET code_hash=?,code_enc=?,updated_at=? WHERE id=?').bind(hash,enc,now(),b.id)]);return r[1].meta.changes?json({ok:true}):error('Invitado no encontrado.',404)}
+if(path==='/api/admin/seating'){
+ const {id,layout,previous}=b;
+ if(!Array.isArray(layout)||layout.length!==2||!layout.every(Array.isArray))return error('Plano incorrecto.');
+ const rows=(await e.DB.prepare('SELECT id,group_name FROM guests WHERE table_id=?').bind(id).all()).results;
+ const ids=layout.flat();
+ if(ids.length!==rows.length||new Set(ids).size!==ids.length||!rows.every(g=>ids.includes(g.id)))return error('Las asignaciones han cambiado. Actualiza el panel.',409);
+ const seen=new Set(),byId=new Map(rows.map(g=>[g.id,g.group_name||g.id]));
+ for(const side of layout){
+  let last=null;
+  for(const key of side){const group=byId.get(key);if(group!==last&&seen.has(group))return error('Mantén a cada grupo unido.');seen.add(group);last=group}
+ }
+ const result=await e.DB.prepare("INSERT INTO seating(table_id,layout) SELECT ?,? WHERE EXISTS(SELECT 1 FROM wedding_tables WHERE id=?) AND COALESCE((SELECT layout FROM seating WHERE table_id=?),'null')=? ON CONFLICT(table_id) DO UPDATE SET layout=excluded.layout").bind(id,JSON.stringify(layout),id,id,JSON.stringify(previous??null)).run();
+ return result.meta.changes?json({ok:true}):error('El plano ha cambiado. Actualiza el panel.',409);
+}
 if(path==='/api/admin/table/save')return saveTable(e,b);
 if(path==='/api/admin/table/delete'){await e.DB.batch([e.DB.prepare('UPDATE guests SET table_id=NULL,updated_at=? WHERE table_id=?').bind(now(),b.id),e.DB.prepare('DELETE FROM wedding_tables WHERE id=?').bind(b.id)]);return json({ok:true})}
 if(path==='/api/admin/music/delete'){await e.DB.batch([e.DB.prepare('DELETE FROM music_chunks'),e.DB.prepare('DELETE FROM wedding_music')]);return json({ok:true})}if(path==='/api/admin/settings/save'){let v;try{v=checkSettings(b)}catch(err){return error(err.message)}await e.DB.prepare('INSERT INTO settings(id,data) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').bind(JSON.stringify(v)).run();return json({ok:true})}

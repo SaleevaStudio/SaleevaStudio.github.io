@@ -47,10 +47,88 @@ function renderGuests(){
  const datalist=$('known-groups');datalist.replaceChildren();for(const name of new Set(state.invitations.map(x=>x.groupName).filter(Boolean)))datalist.append(new Option(name,name));
 }
 $('search').oninput=renderGuests;$('filter').onchange=renderGuests;
-function renderTables(){let root=$('tables-list');root.replaceChildren();if(!state.tables.length)root.append(empty('Crea la primera mesa y define su capacidad.'));for(const t of state.tables){let gs=state.guests.filter(g=>g.tableId===t.id),card=el('article','table-card'),head=el('div','row');let h=el('h4','grow',t.name);head.append(h,btn('Editar',()=>openTable(t)));let bar=el('div','bar'),fill=el('span');fill.style.width=Math.min(100,gs.length/t.capacity*100)+'%';bar.append(fill);let list=el('ul','table-people');for(let g of gs){let li=el('li');li.append(el('span','',g.name),pill(g.status));list.append(li)}if(!gs.length)list.append(el('li','muted','Sin invitados asignados'));card.append(head,bar,el('small','muted',gs.length+' / '+t.capacity+' plazas'),list);root.append(card)}let un=$('unassigned-list');un.replaceChildren();let gs=state.guests.filter(g=>!g.tableId);if(!gs.length){un.append(empty('No hay invitados pendientes de asignación.'));return}for(let g of gs){let r=el('div','unassigned-row'),p=el('div','grow',g.name);r.append(p,pill(g.status),btn('Asignar',()=>openGuest(g)));un.append(r)}}
+function seatGroups(people){
+ const groups=new Map()
+ for(const g of people){
+  const k=g.invitationId
+  if(!groups.has(k))groups.set(k,[])
+  groups.get(k).push(g)
+ }
+ return [...groups.values()].sort((a,b)=>a[0].groupName.localeCompare(b[0].groupName,'es',{numeric:true})||a[0].createdAt-b[0].createdAt)
+}
+function arrange(t,people){
+ const blocks=seatGroups(people),saved=t.layout
+ const ids=people.map(g=>g.id).sort().join(',')
+ if(saved&&saved.flat().slice().sort().join(',')===ids){
+  const sides=saved.map(side=>side.map(id=>people.find(g=>g.id===id)))
+  if(blocks.every(b=>sides.some(side=>{const i=side.indexOf(b[0]);return i>=0&&b.every(g=>side.slice(i,i+b.length).includes(g))})))return sides
+ }
+ const choices=new Map([[0,[]]])
+ for(const b of blocks)for(const [n,picked] of [...choices])if(!choices.has(n+b.length))choices.set(n+b.length,[...picked,b])
+
+ const size=[...choices.keys()].sort((a,b)=>Math.abs(a-Math.ceil(people.length/2))-Math.abs(b-Math.ceil(people.length/2))||b-a)[0]
+ const left=choices.get(size)
+ return [left.flat(),blocks.filter(b=>!left.includes(b)).flat()]
+}
+function paintTable(t,card){
+ const people=state.guests.filter(g=>g.tableId===t.id)
+ let sides=arrange(t,people),selected=null
+ const head=el('div','row')
+ head.append(el('h4','grow',t.name),btn('Editar',()=>openTable(t)))
+ const stats=el('p','muted',people.length+' / '+t.capacity+' plazas · '+people.filter(g=>g.status==='yes').length+' sí · '+people.filter(g=>g.status==='pending').length+' pendientes · '+people.filter(g=>g.status==='no').length+' bajas')
+ const plan=el('div','imperial'),hint=el('p','plan-hint'),controls=el('div','plan-actions')
+ card.append(head,stats,hint,controls,plan)
+ function draw(){
+  plan.replaceChildren();controls.replaceChildren()
+  hint.textContent=selected?'Selecciona otro grupo para intercambiar posiciones o usa las flechas.':'Toca un nombre para mover a toda la pareja o familia.'
+  const blocks=sides.map(side=>{const result=[];for(const g of side){if(result.at(-1)?.[0].invitationId!==g.invitationId)result.push([]);result.at(-1).push(g)}return result})
+  const limits=[Math.max(sides[0].length,Math.ceil(t.capacity/2)),Math.max(sides[1].length,Math.floor(t.capacity/2))]
+  async function save(){
+   const layout=blocks.map(side=>side.flat().map(g=>g.id))
+   plan.inert=controls.inert=true
+   try{await api('/api/admin/seating',{id:t.id,layout,previous:t.layout});t.layout=layout;sides=blocks.map(side=>side.flat());selected=null;notify('Posiciones guardadas.')}
+   catch(err){notify(err.message,true)}
+   finally{plan.inert=controls.inert=false;draw()}
+  }
+  function swap(i,j){
+   const [a,b]=selected
+   if(a===i&&b===j){selected=null;draw();return}
+   const x=blocks[a][b],y=blocks[i][j]
+   if(a!==i&&(sides[a].length-x.length+y.length>limits[a]||sides[i].length-y.length+x.length>limits[i])){notify('Elige un grupo del mismo tamaño para mantener el aforo de cada lado.',true);return}
+   blocks[a][b]=y;blocks[i][j]=x;save()
+  }
+  if(selected){
+   const [i,j]=selected
+   for(const [label,d] of [['↑ Subir',-1],['↓ Bajar',1]]){
+    const button=btn(label,()=>swap(i,j+d));button.disabled=!blocks[i][j+d];controls.append(button)
+   }
+   controls.append(btn('Cancelar',()=>{selected=null;draw()}))
+  }
+  for(let i=0;i<2;i++){
+   const col=el('div','seat-column');let pos=0
+   col.append(el('div','side-label','Lado '+(i?'B':'A')+' · '+sides[i].length))
+   blocks[i].forEach((group,j)=>{
+    const active=selected?.[0]===i&&selected[1]===j
+    const box=btn('',()=>{if(selected)swap(i,j);else{selected=[i,j];draw()}},'seat-block'+(active?' chosen':''))
+    box.setAttribute('aria-pressed',String(active))
+    for(const g of group){
+     const seat=el('span','seat '+g.status)
+     seat.append(el('b','', (i?'B':'A')+(++pos)),el('span','',g.name.replace(/^Pendiente · /,'')),el('small','',labels[g.status]))
+     box.append(seat)
+    }
+    col.append(box)
+   })
+   while(pos<limits[i])col.append(el('span','seat vacant',(i?'B':'A')+(++pos)+' · Libre'))
+   plan.append(col)
+   if(!i)plan.append(el('div','table-runner'))
+  }
+ }
+ draw()
+}
+function renderTables(){let root=$('tables-list');root.replaceChildren();if(!state.tables.length)root.append(empty('Crea la primera mesa y define su capacidad.'));for(const t of state.tables){const card=el('article','table-card');paintTable(t,card);root.append(card)}let un=$('unassigned-list');un.replaceChildren();let gs=seatGroups(state.guests.filter(g=>!g.tableId)).flat();if(!gs.length){un.append(empty('No hay invitados pendientes de asignación.'));return}for(let g of gs){let r=el('div','unassigned-row'),p=el('div','grow',g.name);r.append(p,pill(g.status),btn('Asignar',()=>openGuest(g)));un.append(r)}}
 function openGuest(g){const f=$('guest-form');f.reset();status('guest-dialog-status','');$('guest-dialog-title').textContent=g?'Editar invitado':'Añadir invitado';f.elements.id.value=g?.id||'';f.elements.name.value=g?.name||'';f.elements.groupName.value=g?.groupName||'';f.elements.status.value=g?.status||'pending';f.elements.note.value=g?.note||'';let s=f.elements.tableId;s.replaceChildren(new Option('Sin asignar',''));for(let t of state.tables){let n=state.guests.filter(x=>x.tableId===t.id&&x.id!==g?.id).length;const o=new Option(t.name+' ('+n+'/'+t.capacity+')',t.id);o.disabled=n>=t.capacity&&g?.tableId!==t.id;s.add(o)}s.value=g?.tableId||'';show('existing-code',!!g);show('delete-guest',!!g);if(g){$('guest-code').textContent=g.code;$('copy-invite').onclick=()=>copy(linkFor(g));$('regen-code').onclick=async()=>{if(!confirm('¿Regenerar el código de toda esta invitación? El enlace anterior dejará de funcionar.'))return;try{let r=await api('/api/admin/regenerate',{id:g.invitationId});await load();$('guest-dialog').close();openGuest(state.guests.find(x=>x.id===g.id));notify('Nuevo código generado.')}catch(e){status('guest-dialog-status',e.message)}};$('delete-guest').onclick=async()=>{if(!confirm('¿Eliminar esta persona y su respuesta? Si era la persona titular del enlace, tendrás que volver a compartir el enlace del grupo.'))return;try{await api('/api/admin/guest/delete',{id:g.id});$('guest-dialog').close();await load();notify('Invitado eliminado.')}catch(e){status('guest-dialog-status',e.message)}}}$('guest-dialog').showModal()}
 $('quick-add').onclick=$('add-guest').onclick=()=>openGuest();$('guest-form').onsubmit=async e=>{e.preventDefault();let b=e.submitter;b.disabled=true;let v=Object.fromEntries(new FormData(e.target));const old=state.guests.find(g=>g.id===v.id);if(old&&old.groupName!==v.groupName.trim()&&!confirm('Cambiar el grupo puede invalidar su enlace anterior. ¿Continuar?')){b.disabled=false;return}try{let r=await api('/api/admin/guest/save',v);$('guest-dialog').close();await load();if(!v.id){navigate('guests');openGuest(state.guests.find(x=>x.id===r.id));notify('Invitado creado. Copia el enlace de su invitación.')}else notify('Invitado actualizado.')}catch(e){status('guest-dialog-status',e.message)}finally{b.disabled=false}};
-function openTable(t){const f=$('table-form');f.reset();status('table-dialog-status','');$('table-dialog-title').textContent=t?'Editar mesa':'Crear mesa';f.elements.id.value=t?.id||'';f.elements.name.value=t?.name||'';f.elements.capacity.value=t?.capacity||8;show('delete-table',!!t);const m=$('table-members');m.replaceChildren();if(t){let gs=state.guests.filter(g=>g.tableId===t.id);m.append(el('p','muted',gs.length+' invitados asignados'));if(gs.length)m.append(el('p','',gs.map(g=>g.name).join(' · ')));$('delete-table').onclick=async()=>{if(!confirm('¿Eliminar esta mesa? Sus invitados quedarán sin mesa.'))return;try{await api('/api/admin/table/delete',{id:t.id});$('table-dialog').close();await load();notify('Mesa eliminada.')}catch(e){status('table-dialog-status',e.message)}}}$('table-dialog').showModal()}
+function openTable(t){const f=$('table-form');f.reset();status('table-dialog-status','');$('table-dialog-title').textContent=t?'Editar mesa':'Crear mesa';f.elements.id.value=t?.id||'';f.elements.name.value=t?.name||'';f.elements.capacity.value=t?.capacity||8;show('delete-table',!!t);const m=$('table-members');m.replaceChildren();if(t){let gs=arrange(t,state.guests.filter(g=>g.tableId===t.id)).flat();m.append(el('p','muted',gs.length+' invitados asignados'));if(gs.length)m.append(el('p','',gs.map(g=>g.name).join(' · ')));$('delete-table').onclick=async()=>{if(!confirm('¿Eliminar esta mesa? Sus invitados quedarán sin mesa.'))return;try{await api('/api/admin/table/delete',{id:t.id});$('table-dialog').close();await load();notify('Mesa eliminada.')}catch(e){status('table-dialog-status',e.message)}}}$('table-dialog').showModal()}
 $('add-table').onclick=()=>openTable();$('table-form').onsubmit=async e=>{e.preventDefault();let b=e.submitter;b.disabled=true;let v=Object.fromEntries(new FormData(e.target));try{await api('/api/admin/table/save',v);$('table-dialog').close();await load();notify('Mesa guardada.')}catch(e){status('table-dialog-status',e.message)}finally{b.disabled=false}};
 const groups={'settings-basic':[['name1','Primer nombre'],['name2','Segundo nombre'],['date','Fecha de la boda','date'],['city','Ciudad y país'],['message','Mensaje de bienvenida','textarea','full']],'settings-venue':[['ceremonyName','Nombre de la ceremonia'],['ceremonyTime','Hora de la ceremonia','time'],['ceremonyAddress','Dirección de la ceremonia','textarea','full'],['partyName','Nombre de la celebración'],['partyTime','Hora de la celebración','time'],['partyAddress','Dirección de la celebración','textarea','full']],'settings-rsvp':[['dress','Código de vestimenta'],['deadline','Fecha límite de confirmación','date'],['dressNote','Texto de vestimenta','textarea','full']],'settings-music':[['musicUrl','URL de audio (HTTPS)','url','full']]};
 function renderSettings(){const f=$('settings-form');for(const [id,entries] of Object.entries(groups)){let root=$(id);root.replaceChildren();for(const [name,title,type='text',cls=''] of entries){const div=el('div',cls),label=el('label','',title);label.htmlFor='setting-'+name;let control=el(type==='textarea'?'textarea':'input');if(type!=='textarea')control.type=type;control.id='setting-'+name;control.name=name;control.value=state.settings[name]||'';control.maxLength=type==='textarea'?1500:700;control.required=['name1','name2','date','city','dress'].includes(name);div.append(label,control);root.append(div)}}f.elements.showTables.checked=!!state.settings.showTables;show('remove-music',!!state.settings.musicFile);$('music-file-name').textContent=state.settings.musicFile?'Archivo activo: '+state.settings.musicFile.name+' ('+Math.round(state.settings.musicFile.size/1024)+' KB)':'No hay archivo cargado.'}
