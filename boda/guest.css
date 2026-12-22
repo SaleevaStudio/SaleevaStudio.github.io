@@ -29,3 +29,18 @@ body{background:#f7ecdf}.gate{min-height:100dvh;color:#fbedda;display:flex;flex-
 @keyframes flight{from{translate:-35vw 34vh;rotate:-32deg}60%{translate:13vw 8vh;rotate:18deg}to{translate:0;rotate:0deg}}
 @keyframes ink{from{filter:blur(16px);opacity:0;transform:translateY(20px)}to{filter:none;opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.hero h1,.hero-top .ornament{animation:none}}
+
+#family-response{border:0;min-width:0;padding:0;margin:0}
+#family-capacity{font-size:.92rem;color:#f6debd;text-align:center;margin:8px 0 16px}
+#member-responses{display:grid;gap:12px}
+.family-member{display:grid;gap:10px;border:1px solid #d5ab7769;padding:16px;border-radius:6px;background:#3c0e1b54;text-align:left}
+.family-member strong{font-size:1.04rem;line-height:1.35;overflow-wrap:anywhere;color:#f9e9d1}
+.family-member select,.family-member input{width:100%;background:#fffaf0;color:#581829;border:1px solid #d1ad84;padding:11px;border-radius:4px}
+.family-member .member-label{display:grid;gap:5px;text-align:left}
+.family-member .member-label[hidden]{display:none}
+.member-state{color:#d8e8d1;margin:0}
+.door-pass{max-width:460px;margin:24px auto 0;padding:20px;border:1px solid #deb88b;background:#380c19}
+.door-pass h3{margin:0 0 8px;font:1.8rem var(--serif)}
+.door-pass p{margin:0 0 12px;font-size:.95rem}
+.entry-ticket{display:grid;gap:6px;text-align:center;background:#fff8e9;color:#671b2a;padding:14px 10px;margin-top:10px;border-radius:4px}
+.entry-ticket strong{font:600 1.24rem/1.2 system-ui,sans-serif;letter-spacing:.14em;overflow-wrap:anywhere}

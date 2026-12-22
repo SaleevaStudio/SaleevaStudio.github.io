@@ -12,3 +12,7 @@ CREATE TABLE IF NOT EXISTS music_chunks (part INTEGER PRIMARY KEY, audio TEXT NO
 CREATE TABLE IF NOT EXISTS arrivals(guest TEXT PRIMARY KEY,stamp INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS door(id INTEGER PRIMARY KEY,hash TEXT,expiry INTEGER);
 CREATE TABLE IF NOT EXISTS pending_import(name TEXT PRIMARY KEY,grp TEXT);
+
+-- Reserved seats whose names can be supplied by the recipient of the family invitation.
+CREATE TABLE IF NOT EXISTS guest_slots (guest_id TEXT PRIMARY KEY REFERENCES guests(id) ON DELETE CASCADE, label TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS guests_group ON guests(group_name);
