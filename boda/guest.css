@@ -267,7 +267,7 @@ html,body,#gate,#invitation{background:var(--claret);color:var(--pearl)}
 
 
 @media(prefers-reduced-motion:reduce){#gate>.horizonte{transition:none}}
-#gate>.horizonte::before{content:"";position:absolute;inset:0;margin:auto;height:min(150vw,100dvh);width:min(100%,66.6667dvh);max-height:100%;aspect-ratio:2/3;background:url(https://saleevastudio.github.io/boda/embarcadero-marbella.webp) center/contain no-repeat;mask-image:linear-gradient(transparent,#000 13% 94%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 13% 94%,transparent)}
+#gate>.horizonte::before{content:"";position:absolute;inset:0;margin:auto;height:min(150vw,100dvh);width:min(100%,66.6667dvh);max-height:100%;aspect-ratio:2/3;background:url(https://saleevastudio.github.io/boda/atardecer-muelle.webp) center/contain no-repeat;mask-image:linear-gradient(transparent,#000 13% 94%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 13% 94%,transparent)}
 
 
 /* Papel blanco roto sin marco */
@@ -293,7 +293,6 @@ html,body,#gate,#invitation{background:var(--claret);color:var(--pearl)}
 #invitation .moment img,#invitation .looks img{mix-blend-mode:normal;filter:saturate(.6) brightness(1.16);opacity:.82}
 
 
-#invitation{background:#faf7f0 url(https://saleevastudio.github.io/boda/papel-marfil.webp) center top / clamp(340px,100vw,610px) auto repeat;background-blend-mode:normal}
 #invitation .btn.gold,#invitation .btn.secondary,#invitation .event-card .text-link,#invitation .choice span,#invitation .choice input:checked+span,#invitation .family-member select,#invitation .family-member input,#invitation .preview-note,#invitation #leave,#language,#music,#gate .btn.gold{
  background:transparent;border:1.5px solid #701d34;color:#60142d;box-shadow:none;text-shadow:none
 }
@@ -306,3 +305,21 @@ html,body,#gate,#invitation{background:var(--claret);color:var(--pearl)}
 #invitation .inv-footer{padding-bottom:85px}
 #invitation .hero{padding-block:65px}
 
+
+/* El relieve termina antes del margen interior de lectura. */
+#invitation{
+ --paper:#faf7f0;
+ --edge:max(clamp(18px,5.75vw,55px),calc(50% - 360px));
+ --clear:calc(100% - var(--edge));
+ background:linear-gradient(to right,transparent,transparent calc(var(--edge)*.45),var(--paper) var(--edge),var(--paper) var(--clear),transparent calc(100% - var(--edge)*.45)),
+ var(--paper) url(https://saleevastudio.github.io/boda/papel-marfil.webp) center top / clamp(340px,100vw,610px) auto repeat;
+ background-blend-mode:normal
+}
+#invitation>:is(section,footer){
+ padding-inline:calc(var(--edge) + 8px);
+ overflow-wrap:anywhere;box-sizing:border-box
+}
+#invitation .hero-content,#invitation .hero h1{max-width:100%;min-width:0}
+#invitation .count-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#invitation .preview-note{background:var(--paper);padding-inline:calc(var(--edge) + 8px)}
+body:has(#invitation:not([hidden])) :is(#language,#music){background-color:var(--paper)}
