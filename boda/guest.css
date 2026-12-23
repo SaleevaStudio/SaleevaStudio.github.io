@@ -381,7 +381,7 @@ body:has(#invitation:not([hidden])) :is(#language,#music){border-color:#880616;c
 main#invitation .hero{min-height:0;padding-block:clamp(48px,9svh,105px) 18px}
 #invitation .hero-content{width:100%;margin:0 auto}
 #invitation blockquote{margin:12px auto 16px;max-width:29em;font:italic 600 clamp(1.3rem,5vw,1.8rem)/1.35 var(--serif);text-wrap:balance;white-space:pre-line}
-#invitation .sprig{width:128px;margin-bottom:12px}
+#invitation .love-divider{display:block;color:var(--red);width:min(87%,410px);height:auto;margin:8px auto 16px}
 main#invitation.invitation .announcement{font:500 .84rem/1.5 var(--sans);letter-spacing:.22em;text-transform:uppercase;margin:8px 0 18px}
 main#invitation.invitation .hero h1{width:100%;display:flex;align-items:center;justify-content:center;gap:.22em;font-size:clamp(1.95rem,10vw,5.1rem);margin:0 0 15px}
 main#invitation.invitation .hero h1 i{font:normal .44em/1 Georgia,serif;margin:0}
@@ -390,9 +390,9 @@ main#invitation.invitation .hero h1 i{font:normal .44em/1 Georgia,serif;margin:0
 #invitation .memories{padding-block:26px}
 #invitation .kin,#invitation .adults,#invitation .gifts{padding-block:36px}
 #invitation .kin cite{font:600 1.08rem var(--serif);display:block;margin-bottom:32px}
-main#invitation.invitation .kin h2.blessing{font:italic 600 clamp(1.5rem,5.8vw,2.25rem)/1.2 var(--serif);text-wrap:balance;background:#711027;color:#fffaf0;border-radius:10px;padding:17px 12px 24px;margin:0 auto;max-width:620px}
-#invitation .family-bouquet{display:block;width:128px;margin:-16px auto 8px;position:relative}
-#invitation .kin-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+main#invitation.invitation .kin h2.blessing{font:italic 600 clamp(1.75rem,6.6vw,2.55rem)/1.2 var(--serif);text-wrap:balance;color:var(--red);background:none;border:none;box-shadow:none;padding:0;margin:0 auto 16px;max-width:22em}
+#invitation .family-bouquet{display:block;width:128px;margin:0 auto 8px;position:relative}
+#invitation .kin-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:0 24px}
 #invitation .kin-grid>div{flex:1 1 144px;min-width:0}
 main#invitation.invitation :is(.kin,.countdown) h3{font:italic 600 clamp(1.52rem,5.8vw,2rem)/1.15 var(--serif);margin:18px auto 10px;text-wrap:balance}
 #invitation :is(.kin,.gifts,.adults) p{font:500 1.26rem/1.38 var(--serif);white-space:pre-line;margin:8px auto 13px;max-width:28em;text-wrap:balance}
@@ -405,3 +405,9 @@ main#invitation.invitation #gifts .gift-panel :is(h2,p){color:#fff9f3}
 #invitation #giftAccount{font:500 1rem/1.5 var(--sans);user-select:all;overflow-wrap:anywhere}
 #invitation #photo-gift{width:min(100%,240px);height:auto;margin:15px auto 0;border:10px solid white}
 @media(max-width:370px){#invitation .kin-grid{display:block}main#invitation.invitation .hero h1{font-size:9.6vw}}
+
+main#invitation.invitation .kin h3{font:normal 700 clamp(1.45rem,5.7vw,1.9rem)/1.17 var(--serif);letter-spacing:.018em;margin:28px auto 10px;text-wrap:balance}
+main#invitation.invitation .kin h3::before{content:"";display:block;width:46px;height:1px;margin:0 auto 16px;background:linear-gradient(90deg,transparent,var(--red),transparent)}
+main#invitation.invitation .kin p{font:italic 400 clamp(1.34rem,5.35vw,1.65rem)/1.4 var(--serif);margin:0 auto;white-space:pre-line;text-wrap:balance}
+#invitation .kin-grid>div{flex:1 1 220px}
+@media(max-width:580px){#invitation .kin-grid{display:block}}
