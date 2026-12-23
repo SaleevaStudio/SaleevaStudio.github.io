@@ -60,19 +60,38 @@ $('music').onclick=()=>{
  if(manuallyPaused)audio.pause()
  else play()
 }
-$('open').onclick=async()=>{if(!data)return;$('open').disabled=true;play();$('envelope').classList.add('opening');
- scatterPetals().finally(()=>$('petals').replaceChildren());
- if(Element.prototype.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)await new Promise(resolve=>setTimeout(resolve,1550));
- fillInvitation();show('invitation');
- const motion=Element.prototype.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Piano attacks measured in the uploaded recording. Keep the visual clock
+// running independently if the phone pauses or buffers the audio.
+function openingPace(seconds){
+ const t=seconds*1000
+ const notes=[343,1088,1438,2108,2813,3513,4073,4423,5068,5783,6713,7668,8318,8998,9673,10338,11038,12928,13903,14543,15243,15898,16608,17283,19443,20428,21083,21768,22453,23923,28068,28718,29368,30018,30648,31303,31938,32613,33233,33898,34533]
+ const cue=ms=>{
+  const target=t+ms
+  const closest=notes.reduce((a,b)=>Math.abs(b-target)<Math.abs(a-target)?b:a)
+  if(Math.abs(closest-target)<380)return closest-t
+  return 343+Math.round((target-343)/650)*650-t
+ }
+ return {photo:cue(1450),petals:cue(800),reveal:cue(3500),finish:cue(8200)}
+}
+$('open').onclick=async()=>{if(!data)return;$('open').disabled=true;play()
+ const motion=Element.prototype.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+ const pace=openingPace(audio.currentTime||0)
+ const gate=$('gate')
+ gate.style.setProperty('--photo-time',pace.photo+'ms')
+ $('envelope').classList.add('opening')
  if(motion){
-  const gate=$('gate')
+  scatterPetals(pace).finally(()=>$('petals').replaceChildren())
+  await new Promise(resolve=>setTimeout(resolve,pace.reveal))
+ }
+ fillInvitation();show('invitation')
+ if(motion){
+  const duration=pace.finish-pace.reveal
   gate.classList.add('dissolve')
   gate.style.maskImage=gate.style.webkitMaskImage='linear-gradient(205deg,transparent 36%,#000 58%)'
   gate.style.maskSize=gate.style.webkitMaskSize='100% 300%'
-  const fade=gate.animate([{maskPosition:'0% 100%',webkitMaskPosition:'0% 100%'},{maskPosition:'0% 0%',webkitMaskPosition:'0% 0%',opacity:0}],{duration:3200,easing:'ease-in-out',fill:'forwards'})
+  const fade=gate.animate([{maskPosition:'0% 100%',webkitMaskPosition:'0% 100%'},{maskPosition:'0% 0%',webkitMaskPosition:'0% 0%',opacity:0}],{duration,easing:'ease-in-out',fill:'forwards'})
   fade.finished.catch(()=>{}).then(()=>show('gate',false))
-  $('invitation').animate([{opacity:.18},{opacity:1}],{duration:2700,easing:'ease-out'})
+  $('invitation').animate([{opacity:.18},{opacity:1}],{duration:duration*.92,easing:'ease-out'})
  }else show('gate',false);
  window.scrollTo(0,0);if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');o.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>{el.classList.add('will-reveal');o.observe(el)})}};
 $('rsvp-form').onsubmit=async e=>{e.preventDefault();if(preview){setStatus('rsvp-status','Vista previa: no se guardan confirmaciones.',true);return}const f=new FormData(e.target),status=f.get('attending');let members; if(data.guest.capacity>1||data.guest.members?.some(m=>m.editable||m.arrived)){members=data.guest.members.map(m=>({id:m.id,status:m.arrived?m.status:f.get('attendance-'+m.id),...(m.editable?{name:m.arrived?m.name:f.get('name-'+m.id)||m.name}: {})}))}$('rsvp-send').disabled=true;setStatus('rsvp-status','Guardando…');try{const d=await api('/api/guest/rsvp',{status,members,note:$('note').value});data.guest=d.guest;renderRSVP(d.guest);displayPass(d.guest);setStatus('rsvp-status',d.guest.status==='yes'?'¡Gracias! La asistencia está confirmada.':'Gracias por avisarnos. La respuesta se ha guardado.',true)}catch(err){setStatus('rsvp-status',err.message)}finally{$('rsvp-send').disabled=false}};
@@ -111,7 +130,7 @@ function displayPass(g){
  for(const m of passes){const row=make('div','entry-ticket');row.append(make('span','',m.name),make('strong','',m.pass));p.append(row)}
 }
 
-async function scatterPetals(){
+async function scatterPetals(pace){
  if(!Element.prototype.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return
  const layer=$('petals'),flights=[]
  for(let i=0;i<24;i++){
@@ -123,7 +142,7 @@ async function scatterPetals(){
   const flight=petal.animate(Array.from({length:9},(_,j)=>{
    const t=j/8,x=drift*Math.sin(t*6+i),y=121*t
    return {transform:'translate3d('+x+'vw,'+y+'vh,0) rotate('+(i*31+t*290)+'deg) rotateY('+(65*Math.sin(i+t*10))+'deg)',opacity:j===0||j===8?0:j===7?.28:j===6?.66:.93,filter:j>=6?"blur("+((j-6)*4)+"px)":"none"}
-  }),{duration:3050+Math.random()*800,delay:480+i*44,easing:'linear'})
+  }),{duration:pace.finish-pace.petals-1950-(i%4)*120,delay:pace.petals+Math.floor(i/6)*650,easing:'linear'})
   flights.push(flight.finished.catch(()=>{}))
  }
  await Promise.all(flights)
