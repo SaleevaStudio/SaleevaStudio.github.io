@@ -267,7 +267,7 @@ html,body,#gate,#invitation{background:var(--claret);color:var(--pearl)}
 
 
 @media(prefers-reduced-motion:reduce){#gate>.horizonte{transition:none}}
-#gate>.horizonte::before{content:"";position:absolute;inset:0;margin:auto;height:min(150vw,100dvh);width:min(100%,66.6667dvh);max-height:100%;aspect-ratio:2/3;background:url(https://saleevastudio.github.io/boda/atardecer-muelle.webp) center/contain no-repeat;mask-image:linear-gradient(transparent,#000 13% 94%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 13% 94%,transparent)}
+#gate>.horizonte::before{content:"";position:absolute;inset:0;margin:auto;height:min(150vw,100dvh);width:min(100%,66.6667dvh);max-height:100%;aspect-ratio:2/3;background:url(https://saleevastudio.github.io/boda/muelle-marlen-galiaskar.webp) center/contain no-repeat;mask-image:linear-gradient(transparent,#000 13% 94%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 13% 94%,transparent)}
 
 
 /* Papel blanco roto sin marco */
@@ -306,12 +306,11 @@ html,body,#gate,#invitation{background:var(--claret);color:var(--pearl)}
 #invitation .hero{padding-block:65px}
 
 
-/* El relieve termina antes del margen interior de lectura. */
+/* Papel continuo y contraste localizado bajo el texto. */
 #invitation{
  --paper:#faf7f0;
  --edge:max(clamp(18px,5.75vw,55px),calc(50% - 360px));
- --clear:calc(100% - var(--edge));
- background:linear-gradient(to right,transparent,transparent calc(var(--edge)*.45),var(--paper) var(--edge),var(--paper) var(--clear),transparent calc(100% - var(--edge)*.45)),
+ background:
  var(--paper) url(https://saleevastudio.github.io/boda/papel-marfil.webp) center top / clamp(340px,100vw,610px) auto repeat;
  background-blend-mode:normal
 }
@@ -323,3 +322,24 @@ html,body,#gate,#invitation{background:var(--claret);color:var(--pearl)}
 #invitation .count-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 #invitation .preview-note{background:var(--paper);padding-inline:calc(var(--edge) + 8px)}
 body:has(#invitation:not([hidden])) :is(#language,#music){background-color:var(--paper)}
+
+/* El pie del sobre ocupa la derecha. Reservar la izquierda al audio. */
+body:has(#invitation[hidden]) #music{
+ right:auto;left:max(18px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom))
+}
+#gate .gate-bottom{max-width:min(60vw,calc(100% - 72px));overflow-wrap:anywhere}
+
+/* La sombra clara sigue cada letra incluso cuando el texto pasa a otra línea. */
+#invitation{
+ --soft-ink:0 0 2px var(--paper),0 0 4px var(--paper),0 0 6px var(--paper),0 0 9px var(--paper),0 0 12px var(--paper)
+}
+main#invitation.invitation :is(h1,h1 span,h1 i,h2,h3,p,figcaption,legend,label,strong,span,a,button,input,textarea,select,.event-name,.member-state,.entry-ticket){
+ text-shadow:var(--soft-ink)
+}
+#invitation :is(.hero-content>p,.hero h1 span,.hero h1 i,.moment h3,.moment p,.event-card h3,.event-card p,.inv-footer h2,.inv-footer p,.attire p,.rsvp>p,.countdown h2,.countdown p,.rsvp h2,figcaption){
+ width:fit-content;max-width:100%;margin-inline:auto
+}
+#invitation .moment :is(h3,p){margin-inline:0}
+#invitation :is(.hero-content>p,.hero h1 span,.hero h1 i,.moment h3,.moment p,.event-card h3,.event-card p,.inv-footer h2,.inv-footer p,.attire p,.rsvp>p,.countdown h2,.countdown p,.rsvp h2,figcaption,.count-grid strong,.choice span,.btn,.text-link,textarea,select,input:not([type=radio])){
+ -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)
+}
