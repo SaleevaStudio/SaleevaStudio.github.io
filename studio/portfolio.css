@@ -1,0 +1,52 @@
+:root{--ink:#1d302b;--olive:#586c55;--paper:#fbfaf6}
+.hero-figure img{height:auto;aspect-ratio:1.24;object-fit:cover;border-radius:48% 48% 2px 2px}
+.hero p:not(.note){font-size:clamp(16px,1.3vw,19px);line-height:1.65}
+.folio{background:#f1f0e9}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 32px}
+.duo article{display:flex;flex-direction:column;align-items:flex-start}
+.duo h3{margin:0;font:400 clamp(30px,3vw,46px)/1.13 Georgia,serif;letter-spacing:-.04em}
+.duo p:not(.eyebrow){color:var(--muted);max-width:52ch;margin:16px 0 24px;line-height:1.7}
+.duo .eyebrow{margin:26px 0 14px;color:var(--olive)}
+.duo button{background:none;color:var(--ink);border:0;border-bottom:1px solid;padding:0 0 5px;margin-top:auto}
+.scene{display:grid;place-items:center;width:100%;aspect-ratio:1.38;container-type:inline-size;overflow:hidden}
+.hotel{background:linear-gradient(140deg,#d9e7da,#96b3a5)}
+.desk{width:85%;color:#184936;font:2cqw/1.5 Arial,sans-serif;box-shadow:0 3cqw 6cqw #143d3240;border-radius:1.4cqw;background:#f8faf8;overflow:hidden}
+.osbar,.osbody,.oscount,.ostask{display:flex;justify-content:space-between;align-items:center}
+.osbar{background:#065042;color:white;padding:2cqw 3cqw}
+.osbar b{font: bold 3.5cqw Georgia}
+.osbar i{border-radius:50%;background:#c9ecdc;color:#064c39;padding:1cqw;font-style:normal}
+.osrail{line-height:6cqw;padding:2cqw;color:#507165}
+.osmain{background:#edf4ef;width:76%;padding:3cqw}
+.osmain strong{font-size:3cqw}
+.osmain small{display:block}
+.oscount{gap:1cqw;margin:2cqw auto}
+.oscount span{padding:1cqw 2cqw;background:white;border-radius:1cqw;flex:1}
+.oscount b{display:block;font-size:3cqw}
+.ostask{padding:1cqw;border-bottom:1px solid #d5e2d9}
+.ostask i{background:#d1eada;padding:.2cqw 1cqw;border-radius:1cqw;font-style:normal}
+.wedding{background:linear-gradient(125deg,#d0b6ae,#f5e6db 45%,#e0cfc3)}
+.paper-card,#open-seal{background:linear-gradient(#51051c44,#44001299),url('/boda/relieve-vino.webp') center/cover;color:#fff4ea;display:grid;justify-items:center;place-content:center;text-align:center;border:0}
+.paper-card{width:48%;height:90%;box-shadow:0 3cqw 5cqw #49252955;gap:6cqw;transform:rotate(-5deg);transition:transform .6s}
+.wedding:hover .paper-card{transform:rotate(0)}
+.paper-card span,#open-seal span{font:italic 4.2cqw Georgia,serif}
+.paper-card small{letter-spacing:.35cqw;font-size:1.6cqw}
+.paper-card img{width:14cqw;filter:drop-shadow(0 1cqw 1cqw #22000a)}
+#project-modal{width:min(465px,94vw);padding:clamp(16px,4vw,28px)}
+#project-modal h3{font-size:23px;margin:0}
+#sample-close{font-size:24px;border:0;background:none;color:inherit}
+#sample-os h4,#inside h4{font:italic 30px Georgia;margin:12px 0}
+#sample-os{padding:24px;background:#e4efe7}
+#sample-steps{padding-left:20px;line-height:2;color:#64736c}
+#sample-steps .done{color:#054835;font-weight:bold}
+#sample-steps .done:after{content:" ✓"}
+#open-seal,#inside{width:100%;min-height:385px}
+#open-seal{gap:36px;font:italic 18px Georgia}
+#open-seal span{font-size:29px}
+#open-seal img{width:98px}
+#inside{padding:24px 12px;text-align:center;background:#fffcf6;color:#820f27;animation:open-card .8s ease-out}
+#inside img{width:60%}
+#inside button{background:#790f26}
+@keyframes open-card{from{opacity:0;transform:translateY(12px)}}
+.sample-note{color:var(--muted);font-size:13px}
+@media(max-width:800px){.duo{grid-template-columns:1fr}.hero-figure img{height:auto}.folio .section-head{display:block}}
+@media(max-width:600px){.hero h1{font-size:clamp(40px,11vw,56px);letter-spacing:-.045em}.folio h2{font-size:39px}}
