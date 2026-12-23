@@ -16,8 +16,15 @@
   <div id="preview-note" hidden class="preview-note">Vista previa · No se guardarán respuestas</div>
   <section class="hero">
     
-    <div class="hero-content"><p class="address-to" id="address-to"></p><h1><span id="name1">Marlen</span><i>&</i><span id="name2">Galiaskar</span></h1><p class="hero-date" id="hero-date">30 . 01 . 2027</p><p id="city" class="hero-city">Cochabamba, Bolivia</p><div class="ornament">❦</div><p class="hero-copy" id="message"></p></div>
-  </section>
+    <div class="hero-content">
+<p class="address-to" id="address-to"></p>
+<blockquote id="introQuote"></blockquote>
+<svg class="sprig" viewBox="0 0 160 48" aria-hidden="true"><g fill="currentColor"><path id="twig" d="M75 29Q44 35 6 12Q39 29 75 27M52 27Q36 24 31 8Q46 11 52 27M64 28Q51 21 51 9Q65 15 64 28M46 26Q28 40 17 30Q28 24 46 26M67 29Q51 45 39 36Q49 29 67 29M31 22Q14 19 10 5Q25 9 31 22"/><use href="#twig" transform="translate(160 0) scale(-1 1)"/><path d="M80 34C52 14 74 7 80 20C86 7 108 14 80 34"/></g></svg>
+<p class="announcement">¡Nos casamos!</p>
+<h1><span id="name1"></span><i aria-hidden="true">♥</i><span id="name2"></span></h1>
+<img id="photo-header" class="feature-photo" alt="" hidden>
+<p id="city" class="hero-city"></p>
+</div></section>
   <section class="paper reveal memories" id="memories" hidden>
 <h2>Nuestra historia</h2>
 <div class="photo-strip" id="slides" tabindex="0"></div>
@@ -26,11 +33,41 @@
 <output id="photo-position"></output>
 <button type="button" id="next-photo" aria-label="Foto siguiente">›</button>
 </div></section>
-<section class="paper countdown reveal"><p class="eyebrow">La cuenta atrás</p><h2>Falta muy poco...</h2><div class="count-grid"><div><strong id="days">—</strong><span>Días</span></div><div><strong id="hours">—</strong><span>Horas</span></div><div><strong id="mins">—</strong><span>Minutos</span></div><div><strong id="secs">—</strong><span>Segundos</span></div></div><p id="count-date" class="muted"></p><button id="calendar" class="btn secondary">Guardar la fecha</button></section>
+<section class="paper reveal kin">
+<blockquote>El amor nunca se da por vencido, jamás pierde la fe, siempre tiene esperanzas y se mantiene firme en toda circunstancia.</blockquote>
+<cite>1 Corintios 13:7</cite>
+<h2 class="blessing">Con la bendición de Dios y de nuestros padres</h2>
+<img class="family-bouquet" alt="" src="https://saleevastudio.github.io/boda/ramo.webp">
+<div class="kin-grid">
+<div hidden><h3>Padres de la novia</h3><p id="brideParents"></p></div>
+<div hidden><h3>Padres del novio</h3><p id="groomParents"></p></div>
+</div>
+<div class="kin-grid">
+<div hidden><h3>Abuelos de la novia</h3><p id="brideGrandparents"></p></div>
+<div hidden><h3>Abuelos del novio</h3><p id="groomGrandparents"></p></div>
+</div>
+<div hidden><h3>Con nuestros padrinos</h3><p id="sponsors"></p></div>
+<img id="photo-family" class="feature-photo" loading="lazy" alt="" hidden>
+</section>
+<section class="paper countdown reveal">
+<p class="hero-copy" id="message"></p>
+<h2>Nuestra boda</h2>
+<img class="wedding-rings" alt="" src="https://saleevastudio.github.io/boda/anillos.webp">
+<p id="count-date" class="muted"></p><h3>Falta muy poco...</h3><div class="count-grid"><div><strong id="days">—</strong><span>Días</span></div><div><strong id="hours">—</strong><span>Horas</span></div><div><strong id="mins">—</strong><span>Minutos</span></div><div><strong id="secs">—</strong><span>Segundos</span></div></div><button id="calendar" class="btn secondary">Guardar la fecha</button></section>
   <section class="paper schedule reveal" id="details"><h2>Programa</h2><div id="agenda"></div></section><section class="event-section reveal"><h2>Ubicaciones</h2><div class="section-top" hidden><div class="ornament">◇</div><p class="eyebrow">El gran día</p><h2 id="event-date"></h2><p id="event-city"></p></div><div class="event-grid"><article class="event-card"><div class="event-icon" aria-hidden="true">✦</div><h3>Ceremonia</h3><img class="venue-photo" id="ceremony-photo" hidden alt=""><div id="ceremony-name" class="event-name"></div><p id="ceremony-time"></p><p id="ceremony-address"></p><a id="ceremony-map" class="text-link" target="_blank" rel="noopener noreferrer" hidden>Ver ubicación</a></article><article class="event-card"><div class="event-icon" aria-hidden="true">❦</div><h3>Celebración</h3><img class="venue-photo" id="party-photo" hidden alt=""><div id="party-name" class="event-name"></div><p id="party-time"></p><p id="party-address"></p><a id="party-map" class="text-link" target="_blank" rel="noopener noreferrer" hidden>Ver ubicación</a></article></div></section>
   
 <section class="paper attire reveal"><div class="ornament">✧</div><p class="eyebrow">Código de vestimenta</p><h2 id="dress">Elegante</h2><p id="dress-note">Nos encantaría que nos acompañaras con un look elegante para la ocasión.</p><div class="looks"><figure><img src="https://saleevastudio.github.io/boda/vestido.webp" alt="Vestido de fiesta largo"><figcaption>Vestido largo</figcaption></figure><figure><img src="https://saleevastudio.github.io/boda/traje.webp" alt="Traje con corbata"><figcaption>Traje</figcaption></figure></div><p id="white-note"></p><div class="attire-line"></div><p class="attire-note" id="table-info" hidden></p></section>
-  <section class="rsvp reveal" id="rsvp"><div class="ornament">◇</div><p class="eyebrow">Tu respuesta</p><h2>¿Nos acompañas?</h2><p id="rsvp-greeting"></p><p id="deadline" hidden></p><form id="rsvp-form" class="rsvp-form"><fieldset id="single-response"><legend>Confirma tu asistencia</legend><div class="rsvp-options"><label class="choice"><input type="radio" name="attending" value="yes" required><span>¡Sí, allí estaré!</span></label><label class="choice"><input type="radio" name="attending" value="no" required><span>No podré asistir</span></label></div></fieldset><fieldset id="family-response" hidden><legend>¿Quiénes asistirán?</legend><p id="family-capacity"></p><div id="member-responses"></div></fieldset><div><label for="note">Mensaje para los novios (opcional)</label><textarea id="note" maxlength="1000" placeholder="Escribe aquí tu mensaje..."></textarea></div><button class="btn gold" id="rsvp-send" type="submit">Enviar confirmación</button><p class="status light-status" id="rsvp-status" role="status"></p></form></section>
+  <section class="paper reveal adults" id="adults">
+<svg viewBox="0 0 60 60" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M29 6A24 24 0 1 0 53 36A22 22 0 0 1 29 6Z M43 6L45 14L52 16L45 18L43 25L41 18L34 16L41 14Z"/></svg>
+<h2>Solo adultos</h2><p id="adultNote"></p></section>
+<section class="paper reveal gifts" id="gifts">
+<div class="gift-panel">
+<svg viewBox="0 0 72 72" width="64" height="64" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 23H65V36H7ZM11 36V65H61V36M31 23V65M41 23V65M36 23C2 21 15-12 36 23C57-12 70 21 36 23Z"/></svg>
+<h2>Regalos</h2><p id="giftNote"></p>
+<div id="gift-info" hidden><p id="giftBank"></p><p id="giftHolder"></p><p id="giftAccount"></p><p id="giftMore"></p></div>
+<img id="photo-gift" alt="QR de regalos" loading="lazy" hidden>
+</div></section>
+<section class="rsvp reveal" id="rsvp"><div class="ornament">◇</div><p class="eyebrow">Tu respuesta</p><h2>¿Nos acompañas?</h2><p id="rsvp-greeting"></p><p id="deadline" hidden></p><form id="rsvp-form" class="rsvp-form"><fieldset id="single-response"><legend>Confirma tu asistencia</legend><div class="rsvp-options"><label class="choice"><input type="radio" name="attending" value="yes" required><span>¡Sí, allí estaré!</span></label><label class="choice"><input type="radio" name="attending" value="no" required><span>No podré asistir</span></label></div></fieldset><fieldset id="family-response" hidden><legend>¿Quiénes asistirán?</legend><p id="family-capacity"></p><div id="member-responses"></div></fieldset><div><label for="note">Mensaje para los novios (opcional)</label><textarea id="note" maxlength="1000" placeholder="Escribe aquí tu mensaje..."></textarea></div><button class="btn gold" id="rsvp-send" type="submit">Enviar confirmación</button><p class="status light-status" id="rsvp-status" role="status"></p></form></section>
   <footer class="inv-footer reveal"><p class="eyebrow">Con todo nuestro cariño</p><h2 id="footer-names">Marlen & Galiaskar</h2><div class="ornament">❦</div><p>Gracias por formar parte de nuestra historia.</p><button class="subtle dark" id="leave">Cerrar invitación</button></footer>
 </main>
 <button id="music" class="music" aria-label="Reproducir música" title="Reproducir música" hidden><span>♪</span></button><audio id="audio" preload="none" loop></audio>

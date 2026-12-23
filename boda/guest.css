@@ -376,3 +376,32 @@ body:has(#invitation:not([hidden])) :is(#language,#music){border-color:#880616;c
  #invitation .visible .moment:nth-child(4){animation-delay:.48s}
 }
 @keyframes weddingRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* Cabecera y dedicatorias */
+main#invitation .hero{min-height:0;padding-block:clamp(48px,9svh,105px) 18px}
+#invitation .hero-content{width:100%;margin:0 auto}
+#invitation blockquote{margin:12px auto 16px;max-width:29em;font:italic 600 clamp(1.3rem,5vw,1.8rem)/1.35 var(--serif);text-wrap:balance;white-space:pre-line}
+#invitation .sprig{width:128px;margin-bottom:12px}
+main#invitation.invitation .announcement{font:500 .84rem/1.5 var(--sans);letter-spacing:.22em;text-transform:uppercase;margin:8px 0 18px}
+main#invitation.invitation .hero h1{width:100%;display:flex;align-items:center;justify-content:center;gap:.22em;font-size:clamp(1.95rem,10vw,5.1rem);margin:0 0 15px}
+main#invitation.invitation .hero h1 i{font:normal .44em/1 Georgia,serif;margin:0}
+#invitation .feature-photo{display:block;width:100%;max-width:620px;max-height:80svh;object-fit:contain;margin:22px auto 12px}
+#invitation .hero-city{margin:12px auto 0}
+#invitation .memories{padding-block:26px}
+#invitation .kin,#invitation .adults,#invitation .gifts{padding-block:36px}
+#invitation .kin cite{font:600 1.08rem var(--serif);display:block;margin-bottom:32px}
+main#invitation.invitation .kin h2.blessing{font:italic 600 clamp(1.5rem,5.8vw,2.25rem)/1.2 var(--serif);text-wrap:balance;background:#711027;color:#fffaf0;border-radius:10px;padding:17px 12px 24px;margin:0 auto;max-width:620px}
+#invitation .family-bouquet{display:block;width:128px;margin:-16px auto 8px;position:relative}
+#invitation .kin-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+#invitation .kin-grid>div{flex:1 1 144px;min-width:0}
+main#invitation.invitation :is(.kin,.countdown) h3{font:italic 600 clamp(1.52rem,5.8vw,2rem)/1.15 var(--serif);margin:18px auto 10px;text-wrap:balance}
+#invitation :is(.kin,.gifts,.adults) p{font:500 1.26rem/1.38 var(--serif);white-space:pre-line;margin:8px auto 13px;max-width:28em;text-wrap:balance}
+#invitation .wedding-rings{display:block;width:118px;margin:0 auto 15px}
+#invitation .countdown .hero-copy{margin:0 auto 22px}
+#invitation #count-date{font:600 1.55rem/1.3 var(--serif);margin:10px auto 24px}
+#invitation .gift-panel{background:linear-gradient(145deg,#86132a,#550716);padding:30px clamp(15px,5vw,36px);max-width:580px;margin:auto;border-radius:14px;box-shadow:inset 0 0 0 6px #620c20,inset 0 0 0 7px #cdd1da90;color:#fff9f3}
+main#invitation.invitation #gifts .gift-panel :is(h2,p){color:#fff9f3}
+#invitation #gift-info{border-top:1px solid #e1dee485;padding-top:12px;margin:22px auto 0}
+#invitation #giftAccount{font:500 1rem/1.5 var(--sans);user-select:all;overflow-wrap:anywhere}
+#invitation #photo-gift{width:min(100%,240px);height:auto;margin:15px auto 0;border:10px solid white}
+@media(max-width:370px){#invitation .kin-grid{display:block}main#invitation.invitation .hero h1{font-size:9.6vw}}

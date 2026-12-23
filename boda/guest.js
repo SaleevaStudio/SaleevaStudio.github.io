@@ -5,7 +5,7 @@ const text=(id,v)=>{$(id).textContent=v??''};
 const show=(id,on=true)=>{$(id).hidden=!on};
 const setStatus=(id,v,ok=false)=>{text(id,v);$(id).classList.toggle('good',ok)};
 async function api(path,body){const r=await fetch(path,{method:body===undefined?'GET':'POST',headers:body===undefined?{}:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),credentials:'same-origin',cache:'no-store'});let j;try{j=await r.json()}catch{throw new Error('No se pudo conectar. Inténtalo de nuevo.')}if(!r.ok)throw new Error(j.error||'No se pudo completar la operación.');return j}
-function fillReady(d){data=d;show('language',!!d.guest.russian);show('code-screen',false);show('ready-screen');text('ready-name',d.guest.name);const g=document.querySelector('.gate-bottom');g.children[0].textContent=d.settings.date.split('-').reverse().join(' · ');g.children[2].textContent=d.settings.city;prepareAudio(d.settings);loadPhotos()}
+function fillReady(d){data=d;show('language',!!d.guest.russian);show('code-screen',false);show('ready-screen');text('ready-name',d.guest.name);const g=document.querySelector('.gate-bottom');g.children[0].textContent=d.settings.date.split('-').reverse().join(' · ');g.children[2].textContent=d.settings.city;prepareAudio(d.settings);loadPhotos();loadPictures()}
 async function verify(code){$('verify').disabled=true;setStatus('gate-status','Comprobando invitación…');try{let d=await api('/api/guest/login',{code});fillReady(d);history.replaceState(null,'',location.pathname);$('code').value='';setStatus('gate-status','')}catch(e){setStatus('gate-status',e.message)}finally{$('verify').disabled=false}}
 $('code-form').addEventListener('submit',e=>{e.preventDefault();verify($('code').value.trim())});
 async function init(){const p=new URLSearchParams(location.search);preview=p.get('preview')==='1';if(preview){try{let d=await api('/api/admin/preview');fillReady(d);return}catch{setStatus('gate-status','La vista previa requiere acceder al panel de administración.');preview=false}}
@@ -31,7 +31,7 @@ function setEvent(prefix,s){
  a.href=direct||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([s.name,address,data.settings.city].filter(Boolean).join(', '))
 }
 function countdown(){clearInterval(timer);const target=new Date(data.settings.date+'T'+(data.settings.ceremonyTime||'00:00')+':00-04:00').getTime();function tick(){let diff=Math.max(0,Math.floor((target-Date.now())/1000));text('days',Math.floor(diff/86400));text('hours',String(Math.floor(diff%86400/3600)).padStart(2,'0'));text('mins',String(Math.floor(diff%3600/60)).padStart(2,'0'));text('secs',String(diff%60).padStart(2,'0'))}tick();timer=setInterval(tick,1000)}
-function fillInvitation(){const {settings:s,guest:g}=data;document.title=s.name1+' & '+s.name2+' · Invitación';text('address-to','Para '+g.name);text('name1',s.name1);text('name2',s.name2);text('message',s.message);text('hero-date',s.date.split('-').reverse().join(' . '));text('city',s.city);text('count-date',fmt(s.date));text('event-date',fmt(s.date));text('event-city',s.city);setEvent('ceremony',{name:s.ceremonyName,time:s.ceremonyTime,address:s.ceremonyAddress});setEvent('party',{name:s.partyName,time:s.partyTime,address:s.partyAddress});fillSections(s);text('dress',s.dress);text('dress-note',s.dressNote);text('footer-names',s.name1+' & '+s.name2);text('rsvp-greeting',g.name+', nos haría mucha ilusión celebrar con '+(g.capacity>1?'vosotros.':'contigo.'));if(s.deadline){show('deadline');text('deadline','Por favor, confirma antes del '+fmt(s.deadline)+'.')}else show('deadline',false);if(g.table){show('table-info');text('table-info','Tu mesa: '+g.table)}else show('table-info',false);$('note').value=g.note||'';renderRSVP(g);if(g.status==='yes'||g.status==='no')setStatus('rsvp-status','Tu respuesta está registrada. Puedes modificarla si lo necesitas.',true);show('preview-note',preview);displayPass(g);countdown()}
+function fillInvitation(){const {settings:s,guest:g}=data;document.title=s.name1+' & '+s.name2+' · Invitación';text('address-to','Para '+g.name);text('name1',s.name1.split(' ')[0]);text('name2',s.name2.split(' ')[0]);text('message',s.message);text('city',s.city);text('count-date',fmt(s.date));text('event-date',fmt(s.date));text('event-city',s.city);setEvent('ceremony',{name:s.ceremonyName,time:s.ceremonyTime,address:s.ceremonyAddress});setEvent('party',{name:s.partyName,time:s.partyTime,address:s.partyAddress});fillSections(s);text('dress',s.dress);text('dress-note',s.dressNote);text('footer-names',s.name1+' & '+s.name2);text('rsvp-greeting',g.name+', nos haría mucha ilusión celebrar con '+(g.capacity>1?'vosotros.':'contigo.'));if(s.deadline){show('deadline');text('deadline','Por favor, confirma antes del '+fmt(s.deadline)+'.')}else show('deadline',false);if(g.table){show('table-info');text('table-info','Tu mesa: '+g.table)}else show('table-info',false);$('note').value=g.note||'';renderRSVP(g);if(g.status==='yes'||g.status==='no')setStatus('rsvp-status','Tu respuesta está registrada. Puedes modificarla si lo necesitas.',true);show('preview-note',preview);displayPass(g);countdown()}
 const audio=$('audio')
 let manuallyPaused=false
 function prepareAudio(s){
@@ -175,11 +175,31 @@ function fillSections(s){
   if(src){photo.onerror=()=>photo.hidden=true;photo.src=src;photo.hidden=false}
  }
  text('white-note',s.whiteNote)
+ for(const key of ['brideParents','groomParents','brideGrandparents','groomGrandparents','sponsors']){
+  text(key,s[key]);$(key).parentElement.hidden=!s[key]
+ }
+ for(const key of ['introQuote','adultNote','giftNote','giftBank','giftHolder','giftAccount','giftMore']){
+  text(key,s[key]);show(key,!!s[key])
+ }
+ show('adults',!!s.adultNote)
+ const details=!!(s.giftBank||s.giftHolder||s.giftAccount||s.giftMore)
+ show('gift-info',details)
+ show('gifts',!!s.giftNote||details||!$('photo-gift').hidden)
 }
 
 let ru=false
 const original=new WeakMap()
 const russianText={
+ '¡Nos casamos!':'Мы женимся!',
+ 'El destino nos puso en el mismo camino y ahora caminaremos juntos hasta el fin.':'Судьба свела нас на одном пути, и теперь мы пойдём по нему вместе до конца.',
+ 'El amor nunca se da por vencido, jamás pierde la fe, siempre tiene esperanzas y se mantiene firme en toda circunstancia.':'Любовь всё покрывает, всему верит, всего надеется, всё переносит.',
+ '1 Corintios 13:7':'1 Коринфянам 13:7',
+ 'Con la bendición de Dios y de nuestros padres':'С благословения Бога и наших родителей',
+ 'Padres de la novia':'Родители невесты','Padres del novio':'Родители жениха',
+ 'Abuelos de la novia':'Бабушки и дедушки невесты','Abuelos del novio':'Бабушки и дедушки жениха',
+ 'Con nuestros padrinos':'С нашими свадебными наставниками','Solo adultos':'Только для взрослых',
+ 'Queremos mucho a los más pequeños, pero hemos reservado esta celebración solo para adultos. Gracias por vuestra comprensión.':'Мы очень любим детей, но на этот праздник приглашаем только взрослых. Спасибо за понимание!',
+ 'Regalos':'Подарки','El mejor regalo es compartir este día contigo.':'Лучший подарок для нас — разделить с вами этот день.',
  'Con cariño para':'С любовью для вас','Toca el sello para abrir':'Нажмите на печать, чтобы открыть','Cochabamba, Bolivia':'Кочабамба, Боливия','Nuestra boda':'Наша свадьба','Descubre los detalles':'Подробнее','Nuestra historia':'Наша история','La cuenta atrás':'До нашей свадьбы','Falta muy poco...':'Осталось совсем немного…','Días':'Дни','Horas':'Часы','Minutos':'Минуты','Segundos':'Секунды','Guardar la fecha':'Добавить в календарь','Programa':'Программа','Ubicaciones':'Места проведения','Ceremonia':'Церемония','Cóctel':'Фуршет','Banquete':'Банкет','Fiesta':'Вечеринка','Celebración':'Торжество','Ver ubicación':'Открыть карту','Horario por confirmar':'Время уточняется','Dirección por confirmar':'Адрес уточняется','Código de vestimenta':'Дресс-код','Elegante':'Вечерний стиль','Vestido largo':'Длинное платье','Traje':'Костюм','El blanco queda reservado para la novia.':'Пожалуйста, оставьте белый цвет для невесты.','Tu respuesta':'Ваш ответ','¿Nos acompañas?':'Вы будете с нами?','Confirma tu asistencia':'Подтвердите участие','¡Sí, allí estaré!':'Да, приду!','No podré asistir':'Не смогу прийти','¿Quiénes asistirán?':'Кто придёт?','Mensaje para los novios (opcional)':'Пожелание молодожёнам (по желанию)','Enviar confirmación':'Отправить ответ','Con todo nuestro cariño':'С любовью','Gracias por formar parte de nuestra historia.':'Спасибо, что вы — часть нашей истории.','Cerrar invitación':'Закрыть приглашение','Selecciona asistencia':'Выберите ответ','Sí, asistirá':'Придёт','No asistirá':'Не придёт','Entrada registrada':'Вход зарегистрирован','Pases de entrada':'Пропуска','Muestra los pases de las personas presentes al guardia de seguridad.':'Покажите охране пропуск каждого гостя.','Guardando…':'Сохраняем…','¡Gracias! La asistencia está confirmada.':'Спасибо! Ваше участие подтверждено.','Gracias por avisarnos. La respuesta se ha guardado.':'Спасибо! Ваш ответ сохранён.','Tu respuesta está registrada. Puedes modificarla si lo necesitas.':'Ваш ответ сохранён. Вы можете изменить его.','Hay momentos que merecen ser compartidos. Nos hace mucha ilusión celebrar nuestro amor contigo.':'Есть моменты, которые хочется разделить с близкими. Мы будем счастливы отпраздновать нашу свадьбу вместе с вами!','Nos encantaría que nos acompañaras con un look elegante para la ocasión.':'Будем рады видеть вас в элегантных вечерних нарядах.','Escribe aquí tu mensaje...':'Напишите пожелание…','Pausar música':'Приостановить музыку','Reproducir música':'Включить музыку'
 }
 function translateNode(node){
@@ -240,3 +260,17 @@ init().finally(()=>{
  const gate=$('gate')
  gate.style.visibility='visible';gate.removeAttribute('aria-busy')
 })
+
+async function loadPictures(){
+ try{
+  const {slots}=await api('/api/gallery/pictures')
+  for(const slot of slots){
+   const image=$('photo-'+slot)
+   if(!image)continue
+   image.onerror=()=>{image.hidden=true}
+   image.src='/api/gallery/picture/'+slot
+   image.hidden=false
+   if(slot==='gift')show('gifts')
+  }
+ }catch{/* La invitación funciona también sin imágenes adicionales. */}
+}

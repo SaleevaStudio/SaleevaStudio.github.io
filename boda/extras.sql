@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS wedding_pictures (slot TEXT PRIMARY KEY, photo BLOB NOT NULL);

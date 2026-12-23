@@ -23,3 +23,4 @@ CREATE TABLE IF NOT EXISTS wedding_gallery (
  position INTEGER NOT NULL,
  photo BLOB NOT NULL
 );
+CREATE TABLE IF NOT EXISTS wedding_pictures (slot TEXT PRIMARY KEY, photo BLOB NOT NULL);

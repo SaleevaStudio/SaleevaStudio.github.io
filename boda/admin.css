@@ -67,3 +67,6 @@ body{background:#f8f2eb}.login{min-height:100dvh;display:grid;place-items:center
 #gallery-items article{max-width:240px;display:flex;flex-wrap:wrap;gap:5px}
 #gallery-items img{width:100%;height:155px;object-fit:contain;background:#faf7f0}
 #gallery-items button{flex:auto;min-height:40px;padding:6px}
+.special-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:18px}
+.picture-slot{display:grid;gap:10px;align-content:start;max-width:320px}
+.picture-slot img{width:100%;height:174px;object-fit:contain}

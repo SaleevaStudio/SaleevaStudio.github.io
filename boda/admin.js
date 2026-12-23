@@ -167,7 +167,9 @@ function openGuest(g){const f=$('guest-form');f.reset();status('guest-dialog-sta
 $('quick-add').onclick=$('add-guest').onclick=()=>openGuest();$('guest-form').onsubmit=async e=>{e.preventDefault();let b=e.submitter;b.disabled=true;let v=Object.fromEntries(new FormData(e.target));const old=state.guests.find(g=>g.id===v.id);if(old&&old.groupName!==v.groupName.trim()&&!confirm('Cambiar el grupo puede invalidar su enlace anterior. ¿Continuar?')){b.disabled=false;return}try{let r=await api('/api/admin/guest/save',v);$('guest-dialog').close();await load();if(!v.id){navigate('guests');openGuest(state.guests.find(x=>x.id===r.id));notify('Invitado creado. Copia el enlace de su invitación.')}else notify('Invitado actualizado.')}catch(e){status('guest-dialog-status',e.message)}finally{b.disabled=false}};
 function openTable(t){const f=$('table-form');f.reset();status('table-dialog-status','');$('table-dialog-title').textContent=t?'Editar mesa':'Crear mesa';f.elements.id.value=t?.id||'';f.elements.name.value=t?.name||'';f.elements.capacity.value=t?.capacity||8;show('delete-table',!!t);const m=$('table-members');m.replaceChildren();if(t){let gs=arrange(t,state.guests.filter(g=>g.tableId===t.id)).flat();m.append(el('p','muted',gs.length+' invitados asignados'));if(gs.length)m.append(el('p','',gs.map(g=>g.name).join(' · ')));$('delete-table').onclick=async()=>{if(!confirm('¿Eliminar esta mesa? Sus invitados quedarán sin mesa.'))return;try{await api('/api/admin/table/delete',{id:t.id});$('table-dialog').close();await load();notify('Mesa eliminada.')}catch(e){status('table-dialog-status',e.message)}}}$('table-dialog').showModal()}
 $('add-table').onclick=()=>openTable();$('table-form').onsubmit=async e=>{e.preventDefault();let b=e.submitter;b.disabled=true;let v=Object.fromEntries(new FormData(e.target));try{await api('/api/admin/table/save',v);$('table-dialog').close();await load();notify('Mesa guardada.')}catch(e){status('table-dialog-status',e.message)}finally{b.disabled=false}};
-const groups={'settings-basic':[['name1','Primer nombre'],['name2','Segundo nombre'],['date','Fecha de la boda','date'],['city','Ciudad y país'],['message','Mensaje de bienvenida','textarea','full']],'settings-venue':[['ceremonyName','Nombre de la ceremonia'],['ceremonyTime','Hora de la ceremonia','time'],['ceremonyAddress','Dirección o enlace de Google Maps de la ceremonia','textarea','full'],['partyName','Nombre de la celebración'],['partyTime','Hora del cóctel','time'],['partyAddress','Dirección o enlace de Google Maps de la celebración','textarea','full'],['dinnerTime','Hora del banquete','time'],['danceTime','Hora de la fiesta','time'],['ceremonyPhoto','Foto de la ceremonia (HTTPS)','url'],['partyPhoto','Foto del salón (HTTPS)','url']],'settings-rsvp':[['dress','Código de vestimenta'],['whiteNote','Nota sobre el color blanco'],['deadline','Fecha límite de confirmación','date'],['dressNote','Texto de vestimenta','textarea','full']],'settings-music':[['musicUrl','Enlace de YouTube o audio HTTPS','url','full']]};
+const groups={
+ 'settings-family':[['introQuote','Frase de cabecera','textarea','full'],['brideParents','Padres de la novia','textarea'],['groomParents','Padres del novio','textarea'],['brideGrandparents','Abuelos de la novia','textarea'],['groomGrandparents','Abuelos del novio','textarea'],['sponsors','Padrinos','textarea','full']],
+ 'settings-gifts':[['adultNote','Aviso de solo adultos','textarea','full'],['giftNote','Mensaje de regalos','textarea','full'],['giftBank','Banco'],['giftHolder','Titular'],['giftAccount','N.º de cuenta o IBAN','text','full'],['giftMore','Otras opciones de regalo o pago','textarea','full']],'settings-basic':[['name1','Primer nombre'],['name2','Segundo nombre'],['date','Fecha de la boda','date'],['city','Ciudad y país'],['message','Mensaje de bienvenida','textarea','full']],'settings-venue':[['ceremonyName','Nombre de la ceremonia'],['ceremonyTime','Hora de la ceremonia','time'],['ceremonyAddress','Dirección o enlace de Google Maps de la ceremonia','textarea','full'],['partyName','Nombre de la celebración'],['partyTime','Hora del cóctel','time'],['partyAddress','Dirección o enlace de Google Maps de la celebración','textarea','full'],['dinnerTime','Hora del banquete','time'],['danceTime','Hora de la fiesta','time'],['ceremonyPhoto','Foto de la ceremonia (HTTPS)','url'],['partyPhoto','Foto del salón (HTTPS)','url']],'settings-rsvp':[['dress','Código de vestimenta'],['whiteNote','Nota sobre el color blanco'],['deadline','Fecha límite de confirmación','date'],['dressNote','Texto de vestimenta','textarea','full']],'settings-music':[['musicUrl','Enlace de YouTube o audio HTTPS','url','full']]};
 function renderSettings(){const f=$('settings-form');for(const [id,entries] of Object.entries(groups)){let root=$(id);root.replaceChildren();for(const [name,title,type='text',cls=''] of entries){const div=el('div',cls),label=el('label','',title);label.htmlFor='setting-'+name;let control=el(type==='textarea'?'textarea':'input');if(type!=='textarea')control.type=type;control.id='setting-'+name;control.name=name;control.value=state.settings[name]||'';control.maxLength=type==='textarea'?1500:700;control.required=['name1','name2','date','city','dress'].includes(name);div.append(label,control);root.append(div)}}f.elements.showTables.checked=!!state.settings.showTables;show('remove-music',!!state.settings.musicFile);$('music-file-name').textContent=state.settings.musicFile?'Archivo activo: '+state.settings.musicFile.name+' ('+Math.round(state.settings.musicFile.size/1024)+' KB)':'No hay archivo cargado.'}
 $('settings-form').onsubmit=async e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));v.showTables=f.elements.showTables.checked;e.submitter.disabled=true;try{await api('/api/admin/settings/save',v);await load();notify('Invitación actualizada.')}catch(e){notify(e.message,true)}finally{e.submitter.disabled=false}};
 $('test-music').onclick=()=>{let u=state.settings.musicFile?location.origin+'/api/music':$('setting-musicUrl').value;try{if(new URL(u).protocol!=='https:')throw Error();const a=$('test-audio');a.pause();show('test-audio',false)
@@ -198,6 +200,7 @@ panel.append(link,info,btn('Crear clave de turno',()=>issue(false)),btn('Revocar
 $('tab-summary').append(panel)
 
 async function refreshGallery(){
+ refreshPictures()
  try{
   const {ids}=await api('/api/gallery'),list=$('gallery-items')
   list.replaceChildren()
@@ -224,23 +227,7 @@ $('gallery-files').onchange=async function(){
  const failed=[]
  for(const file of files){
   status('gallery-status','Preparando foto '+(done+failed.length+1)+' de '+files.length+'…')
-  let image
-  try{
-   image=await createImageBitmap(file,{imageOrientation:'from-image'})
-   const canvas=el('canvas'),scale=Math.min(1,1800/Math.max(image.width,image.height))
-   canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale))
-   const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height)
-   ctx.drawImage(image,0,0,canvas.width,canvas.height)
-   let blob
-   for(const q of [.9,.8,.67,.5]){
-    blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',q))
-    if(blob&&blob.size<=1400000)break
-   }
-   if(!blob)throw Error()
-   const r=await fetch('/api/gallery/upload',{method:'POST',body:blob})
-   if(!r.ok)throw Error()
-   done++
-  }catch{failed.push(file.name)}finally{image?.close()}
+  try{await uploadPicture(file,'/api/gallery/upload');done++}catch{failed.push(file.name)}
  }
  this.disabled=false
  status('gallery-status',done+' fotos guardadas.'+(failed.length?' No se pudieron añadir '+failed.join(', ')+'. Prueba con JPG o PNG.':''))
@@ -311,4 +298,50 @@ async function downloadCover(inv,button){
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
  }catch{notify('No se pudo preparar la portada. Comprueba tu conexión e inténtalo de nuevo.',true)}
  finally{button.disabled=false;button.textContent='Descargar portada con QR'}
+}
+
+async function uploadPicture(file,path){
+  let image
+  try{
+   image=await createImageBitmap(file,{imageOrientation:'from-image'})
+   const canvas=el('canvas'),scale=Math.min(1,1800/Math.max(image.width,image.height))
+   canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale))
+   const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height)
+   ctx.drawImage(image,0,0,canvas.width,canvas.height)
+   let blob
+   for(const q of [.94,.86,.75,.6,.5]){
+    blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',q))
+    if(blob&&blob.size<=1400000)break
+   }
+   if(!blob)throw Error()
+   const r=await fetch(path,{method:'POST',body:blob})
+   if(!r.ok)throw Error()
+  }finally{image?.close()}
+}
+async function refreshPictures(){
+ try{
+  const {slots}=await api('/api/gallery/pictures')
+  $('family-pictures').replaceChildren();$('gift-picture').replaceChildren()
+  for(const [key,title] of [['header','Foto de cabecera'],['family','Foto después de la familia'],['gift','QR de regalos']]){
+   const path='/api/gallery/picture/'+key
+   const box=el('div','picture-slot'),input=el('input')
+   input.type='file';input.accept='image/*';input.hidden=true
+   box.append(el('strong','',title),input)
+   if(slots.includes(key)){
+    const photo=el('img');photo.src=path;photo.alt=title;box.append(photo)
+    box.append(btn('Eliminar',async()=>{
+     if(!confirm('¿Eliminar esta imagen de la invitación?'))return
+     try{await api(path,{remove:true});await refreshPictures()}catch(e){notify(e.message,true)}
+    }))
+   }
+   const add=btn(slots.includes(key)?'Sustituir imagen':'Subir imagen',()=>input.click())
+   input.onchange=async()=>{
+    if(!input.files.length)return
+    add.disabled=true;add.textContent='Subiendo…'
+    try{await uploadPicture(input.files[0],path);notify('Imagen guardada.');await refreshPictures()}
+    catch{notify('No se pudo guardar la imagen. Prueba con JPG o PNG.',true);input.value='';add.disabled=false;add.textContent='Reintentar'}
+   }
+   box.append(add);$(key==='gift'?'gift-picture':'family-pictures').append(box)
+  }
+ }catch(e){notify('No se pudieron cargar las imágenes.',true)}
 }

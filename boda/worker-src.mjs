@@ -2,7 +2,7 @@
 // The only required bindings: DB, CODE_KEY and ADMIN_PASSWORD (secret).
 const STATIC = /* STATIC_CONTENT */ {};
 const FONT = /* FONT_CONTENT */ {};
-const DEFAULTS={name1:'Marlen',name2:'Galiaskar',date:'2027-01-30',city:'Cochabamba, Bolivia',message:'Hay momentos que merecen ser compartidos. Nos hace mucha ilusión celebrar nuestro amor contigo.',ceremonyName:'',ceremonyTime:'',ceremonyAddress:'',partyName:'',partyTime:'',partyAddress:'',ceremonyPhoto:'',partyPhoto:'',dinnerTime:'',danceTime:'',whiteNote:'El blanco queda reservado para la novia.',dress:'Elegante',dressNote:'Nos encantaría que nos acompañaras con un look elegante para la ocasión.',deadline:'',musicUrl:'',showTables:false};
+const DEFAULTS={introQuote:'El destino nos puso en el mismo camino y ahora caminaremos juntos hasta el fin.',brideParents:'',groomParents:'',brideGrandparents:'',groomGrandparents:'',sponsors:'',adultNote:'Queremos mucho a los más pequeños, pero hemos reservado esta celebración solo para adultos. Gracias por vuestra comprensión.',giftNote:'El mejor regalo es compartir este día contigo.',giftBank:'',giftHolder:'',giftAccount:'',giftMore:'',name1:'Marlen',name2:'Galiaskar',date:'2027-01-30',city:'Cochabamba, Bolivia',message:'Hay momentos que merecen ser compartidos. Nos hace mucha ilusión celebrar nuestro amor contigo.',ceremonyName:'',ceremonyTime:'',ceremonyAddress:'',partyName:'',partyTime:'',partyAddress:'',ceremonyPhoto:'',partyPhoto:'',dinnerTime:'',danceTime:'',whiteNote:'El blanco queda reservado para la novia.',dress:'Elegante',dressNote:'Nos encantaría que nos acompañaras con un look elegante para la ocasión.',deadline:'',musicUrl:'',showTables:false};
 const BASE_HEADERS={'Cache-Control':'no-store, private','X-Robots-Tag':'noindex, nofollow, noarchive','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; media-src 'self' https:; img-src 'self' data: https:; form-action 'self'; frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'; base-uri 'none'"};
 const response=(body,type='text/plain; charset=utf-8',status=200,headers={})=>new Response(body,{status,headers:{...BASE_HEADERS,'Content-Type':type,...headers}});
 const json=(data,status=200,headers={})=>response(JSON.stringify(data),'application/json; charset=utf-8',status,headers);
@@ -109,7 +109,7 @@ async function adminState(e){
  return {guests,invitations,tables:ts.results.map(t=>({id:t.id,name:t.name,capacity:t.capacity,layout:t.layout?JSON.parse(t.layout):null})),settings};
 }
 function validDate(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===v}
-function checkSettings(b){const s={};for(const k of Object.keys(DEFAULTS)){if(k==='showTables'){s[k]=b[k]===true;continue}s[k]=string(b[k],['message','dressNote'].includes(k)?1500:k==='musicUrl'?700:300)}if(!s.name1||!s.name2||!s.city||!s.dress||!validDate(s.date))throw Error('Completa los nombres, fecha, ciudad y vestimenta.');if(s.deadline&&(!validDate(s.deadline)||s.deadline>s.date))throw Error('La fecha límite debe ser válida y anterior o igual a la boda.');for(let k of ['ceremonyTime','partyTime','dinnerTime','danceTime'])if(s[k]&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(s[k]))throw Error('Introduce un horario válido.');for(const key of ['ceremonyPhoto','partyPhoto'])if(s[key]){const u=new URL(s[key]);if(u.protocol!=='https:'||u.username||u.password)throw Error('Utiliza enlaces HTTPS válidos.')}
+function checkSettings(b){const s={};for(const k of Object.keys(DEFAULTS)){if(k==='showTables'){s[k]=b[k]===true;continue}s[k]=string(b[k],['message','dressNote','introQuote','brideParents','groomParents','brideGrandparents','groomGrandparents','sponsors','giftNote','giftMore','adultNote'].includes(k)?1500:k==='musicUrl'?700:300)}if(!s.name1||!s.name2||!s.city||!s.dress||!validDate(s.date))throw Error('Completa los nombres, fecha, ciudad y vestimenta.');if(s.deadline&&(!validDate(s.deadline)||s.deadline>s.date))throw Error('La fecha límite debe ser válida y anterior o igual a la boda.');for(let k of ['ceremonyTime','partyTime','dinnerTime','danceTime'])if(s[k]&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(s[k]))throw Error('Introduce un horario válido.');for(const key of ['ceremonyPhoto','partyPhoto'])if(s[key]){const u=new URL(s[key]);if(u.protocol!=='https:'||u.username||u.password)throw Error('Utiliza enlaces HTTPS válidos.')}
 if(s.musicUrl){let u;try{u=new URL(s.musicUrl)}catch{}if(!u||u.protocol!=='https:'||u.username||u.password)throw Error('La URL de música debe ser HTTPS y no contener credenciales.')}return s}
 async function saveGuest(e,b){const id=string(b.id,100),name=string(b.name,120),groupName=string(b.groupName,80),tableId=string(b.tableId,100)||null,status=string(b.status,10),note=string(b.note,1000);if(!name||!['pending','yes','no'].includes(status))return error('Completa el nombre y la asistencia.');if(tableId&&!await e.DB.prepare('SELECT id FROM wedding_tables WHERE id=?').bind(tableId).first())return error('La mesa ya no existe.');const t=now();if(id){let old=await e.DB.prepare('SELECT id,status,responded_at,group_name,code_hash,code_enc FROM guests WHERE id=?').bind(id).first();if(!old)return error('Invitado no encontrado.',404);let responded=status==='pending'?null:(old.status===status?old.responded_at||t:t);const moved=old.group_name!==groupName;const newCode=moved?codeGen():null;const hash=moved?await sha(normalizeCode(newCode)):old.code_hash,enc=moved?await encrypt(e,newCode):old.code_enc;const r=await e.DB.prepare('UPDATE guests SET name=?,group_name=?,table_id=?,status=?,note=?,responded_at=?,updated_at=?,code_hash=?,code_enc=? WHERE id=? AND (? IS NULL OR (SELECT COUNT(*) FROM guests WHERE table_id=? AND id<>?) < (SELECT capacity FROM wedding_tables WHERE id=?))').bind(name,groupName,tableId,status,note,responded,t,hash,enc,id,tableId,tableId,id,tableId).run();if(!r.meta.changes)return error('La mesa está completa o ha cambiado.');if(old.group_name!==groupName)await e.DB.prepare('DELETE FROM sessions WHERE guest_id=?').bind(id).run();return json({id})}
 const newId=crypto.randomUUID(),code=codeGen();const r=await e.DB.prepare('INSERT INTO guests(id,name,group_name,code_hash,code_enc,table_id,status,note,responded_at,created_at,updated_at) SELECT ?,?,?,?,?,?,?,?,?,?,? WHERE ? IS NULL OR (SELECT COUNT(*) FROM guests WHERE table_id=?) < (SELECT capacity FROM wedding_tables WHERE id=?)').bind(newId,name,groupName,await sha(normalizeCode(code)),await encrypt(e,code),tableId,status,note,status==='pending'?null:t,t,t,tableId,tableId,tableId).run();if(!r.meta.changes)return error('La mesa está completa o ha cambiado.');return json({id:newId})}
@@ -124,7 +124,13 @@ async function gallery(req,e,path){
  const admin=await session(req,e,'admin')
  if(!admin&&(!read||!await session(req,e,'guest')))return error('Acceso privado.',401)
  const db=e.DB
+ const slot=path.match(/^\/api\/gallery\/picture\/(header|family|gift)$/)?.[1]
  if(read){
+  if(path==='/api/gallery/pictures')return json({slots:(await db.prepare('SELECT slot FROM wedding_pictures').all()).results.map(x=>x.slot)})
+  if(slot){
+   const image=await db.prepare('SELECT photo FROM wedding_pictures WHERE slot=?').bind(slot).first()
+   return image?response(new Uint8Array(image.photo),'image/jpeg'):error('Sin imagen.',404)
+  }
   if(path==='/api/gallery')return json({ids:(await db.prepare('SELECT id FROM wedding_gallery ORDER BY position,id').all()).results.map(x=>x.id)})
   const id=path.match(/^\/api\/gallery\/(\d+)$/)?.[1]
   if(!id)return error('Foto no disponible.',404)
@@ -132,10 +138,20 @@ async function gallery(req,e,path){
   return row?response(new Uint8Array(row.photo),'image/jpeg'):error('Foto no disponible.',404)
  }
  if(req.method!=='POST'||req.headers.get('Origin')!==new URL(req.url).origin)return error('Solicitud no válida.',403)
- if(path==='/api/gallery/upload'){
+ if(slot&&req.headers.get('Content-Type')==='application/json'){
+  const action=await readBody(req).catch(()=>null)
+  if(action?.remove!==true)return error('Acción no válida.')
+  await db.prepare('DELETE FROM wedding_pictures WHERE slot=?').bind(slot).run()
+  return json({ok:true})
+ }
+ if(slot||path==='/api/gallery/upload'){
   if(req.headers.get('Content-Type')!=='image/jpeg'||Number(req.headers.get('Content-Length'))>1400000)return error('La foto debe ser JPEG de hasta 1,4 MB.')
   const buf=await req.arrayBuffer(),a=new Uint8Array(buf)
   if(a.length<100||a.length>1400000||a[0]!==255||a[1]!==216||a[2]!==255||a.at(-2)!==255||a.at(-1)!==217)return error('Foto no válida.')
+  if(slot){
+   await db.prepare('INSERT OR REPLACE INTO wedding_pictures(slot,photo) VALUES(?,?)').bind(slot,buf).run()
+   return json({ok:true})
+  }
   await db.prepare('INSERT INTO wedding_gallery(position,photo) SELECT COALESCE(MAX(position),0)+1,? FROM wedding_gallery').bind(buf).run()
   return json({ok:true})
  }
