@@ -18,7 +18,7 @@ function countdown(){clearInterval(timer);const target=new Date(data.settings.da
 function fillInvitation(){const {settings:s,guest:g}=data;document.title=s.name1+' & '+s.name2+' · Invitación';text('address-to','Para '+g.name);text('name1',s.name1);text('name2',s.name2);text('message',s.message);text('hero-date',s.date.split('-').reverse().join(' . '));text('city',s.city);text('count-date',fmt(s.date));text('event-date',fmt(s.date));text('event-city',s.city);setEvent('ceremony',{name:s.ceremonyName,time:s.ceremonyTime,address:s.ceremonyAddress});setEvent('party',{name:s.partyName,time:s.partyTime,address:s.partyAddress});text('dress',s.dress);text('dress-note',s.dressNote);text('footer-names',s.name1+' & '+s.name2);text('rsvp-greeting',g.name+', nos haría mucha ilusión celebrar con '+(g.capacity>1?'vosotros.':'contigo.'));if(s.deadline){show('deadline');text('deadline','Por favor, confirma antes del '+fmt(s.deadline)+'.')}else show('deadline',false);if(g.table){show('table-info');text('table-info','Tu mesa: '+g.table)}else show('table-info',false);$('note').value=g.note||'';renderRSVP(g);if(g.status==='yes'||g.status==='no')setStatus('rsvp-status','Tu respuesta está registrada. Puedes modificarla si lo necesitas.',true);show('preview-note',preview);displayPass(g);countdown()}
 function play(){if(!data.settings.musicFile&&!data.settings.musicUrl)return;show('music');$('audio').play().then(()=>{ $('music').classList.add('playing');$('music').setAttribute('aria-label','Pausar música');$('music').title='Pausar música'}).catch(()=>{ $('music').classList.remove('playing');$('music').setAttribute('aria-label','Reproducir música');$('music').title='Reproducir música'})}
 $('music').onclick=()=>{if($('audio').paused)play();else{$('audio').pause();$('music').classList.remove('playing');$('music').setAttribute('aria-label','Reproducir música');$('music').title='Reproducir música'}};
-$('open').onclick=()=>{if(!data)return;$('open').disabled=true;play();$('envelope').classList.add('opening');setTimeout(()=>{fillInvitation();show('gate',false);show('invitation');window.scrollTo(0,0);if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');o.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>{el.classList.add('will-reveal');o.observe(el)})}},matchMedia('(prefers-reduced-motion: reduce)').matches?20:1300)};
+$('open').onclick=()=>{if(!data)return;$('open').disabled=true;play();scatterPetals();$('envelope').classList.add('opening');setTimeout(()=>{fillInvitation();show('gate',false);show('invitation');window.scrollTo(0,0);if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');o.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>{el.classList.add('will-reveal');o.observe(el)})}},matchMedia('(prefers-reduced-motion: reduce)').matches?20:1520)};
 $('rsvp-form').onsubmit=async e=>{e.preventDefault();if(preview){setStatus('rsvp-status','Vista previa: no se guardan confirmaciones.',true);return}const f=new FormData(e.target),status=f.get('attending');let members; if(data.guest.capacity>1||data.guest.members?.some(m=>m.editable||m.arrived)){members=data.guest.members.map(m=>({id:m.id,status:m.arrived?m.status:f.get('attendance-'+m.id),...(m.editable?{name:m.arrived?m.name:f.get('name-'+m.id)||m.name}: {})}))}$('rsvp-send').disabled=true;setStatus('rsvp-status','Guardando…');try{const d=await api('/api/guest/rsvp',{status,members,note:$('note').value});data.guest=d.guest;renderRSVP(d.guest);displayPass(d.guest);setStatus('rsvp-status',d.guest.status==='yes'?'¡Gracias! La asistencia está confirmada.':'Gracias por avisarnos. La respuesta se ha guardado.',true)}catch(err){setStatus('rsvp-status',err.message)}finally{$('rsvp-send').disabled=false}};
 $('leave').onclick=async()=>{if(preview){window.close();location.href='/gestion';return}try{await api('/api/guest/logout',{})}catch{}location.href='/invitacion'};
 function escapeICS(s){return String(s||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;')}
@@ -53,4 +53,22 @@ function displayPass(g){
  if(!passes.length)return;
  p.append(make('h3','','Pases de entrada'),make('p','','Muestra los pases de las personas presentes al guardia de seguridad.'));
  for(const m of passes){const row=make('div','entry-ticket');row.append(make('span','',m.name),make('strong','',m.pass));p.append(row)}
+}
+
+function scatterPetals(){
+ if(!Element.prototype.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const layer=$('petals')
+ for(let i=0;i<18;i++){
+  const petal=make('i','rose-petal'),angle=i*2.4,r=26+Math.random()*40
+  petal.style.width=(20+Math.random()*40)+'px'
+  layer.append(petal)
+  const x=Math.cos(angle)*r,y=Math.sin(angle)*r
+  const flight=petal.animate([
+   {transform:'translate(-50%,-50%) scale(.15)',opacity:0},
+   {opacity:.94,offset:.12},
+   {transform:'translate('+x+'vmin,'+y+'vmin) rotate('+i*39+'deg) rotateY(55deg)',offset:.42,opacity:.88},
+   {transform:'translate('+(x+13)+'vmin,'+(y+85)+'vmin) rotate('+i*67+'deg) rotateY(210deg)',opacity:0}
+  ],{duration:2250+Math.random()*1300,delay:260+i*30,easing:'ease-out'})
+  flight.onfinish=()=>petal.remove()
+ }
 }

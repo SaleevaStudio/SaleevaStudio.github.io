@@ -44,3 +44,62 @@ body{background:#f7ecdf}.gate{min-height:100dvh;color:#fbedda;display:flex;flex-
 .door-pass p{margin:0 0 12px;font-size:.95rem}
 .entry-ticket{display:grid;gap:6px;text-align:center;background:#fff8e9;color:#671b2a;padding:14px 10px;margin-top:10px;border-radius:4px}
 .entry-ticket strong{font:600 1.24rem/1.2 system-ui,sans-serif;letter-spacing:.14em;overflow-wrap:anywhere}
+
+:root{
+ --wine-roses:url(https://saleevastudio.github.io/boda/ramo.webp);
+ --ivory-roses:url(https://saleevastudio.github.io/boda/marfil.webp);
+ --gold-seal:url(https://saleevastudio.github.io/boda/lacre.webp)
+}
+#gate{isolation:isolate;background:#460d1a}
+#gate:before,#gate:after,.hero:before,.hero:after{
+ content:"";position:absolute;inset:auto;top:0;right:0;width:min(56vw,36vh,440px);aspect-ratio:1;border:0;
+ background:var(--wine-roses) center/contain no-repeat;z-index:3;pointer-events:none;
+ transform:translate(14%,-15%);filter:drop-shadow(-5px 10px 9px #24051160);transition:opacity .6s .35s,transform 1.2s
+}
+#gate:after,.hero:after{top:auto;right:auto;bottom:0;left:0;transform:translate(-17%,18%) rotate(180deg);width:min(48vw,31vh,380px)}
+#gate:has(.opening):before,#gate:has(.opening):after{opacity:0}
+#gate .gate-top,#gate .gate-bottom{position:relative;z-index:4;text-shadow:0 2px 6px #31030a;color:#ffe9ca}
+#gate .gate-top{align-self:flex-start}
+#gate .gate-bottom{align-self:flex-end;flex-direction:column;align-items:end;gap:6px}
+#gate .gate-dot{display:none}
+#gate .gate-body{z-index:2}
+#gate #envelope>div[class^=envelope-]:not(.envelope-border){
+ background:linear-gradient(125deg,#872634dc,#570f1cec 60%,#370916ea),url(https://saleevastudio.github.io/boda/floral.webp) center/cover
+}
+#gate #envelope .envelope-left{clip-path:polygon(0 0,52% 50%,0 100%);filter:brightness(1.18)}
+#gate #envelope .envelope-right{clip-path:polygon(100% 0,48% 50%,100% 100%);filter:brightness(.91)}
+#gate #envelope .envelope-flap{clip-path:polygon(0 0,100% 0,50% 51%);filter:brightness(.82)}
+#gate #envelope .envelope-bottom{clip-path:polygon(0 100%,50% 49%,100% 100%);filter:brightness(.73)}
+#gate #envelope .seal,.wax{background:var(--gold-seal) center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 6px 5px #220309a6)}
+#gate .seal>*{display:none}
+#gate .seal{width:30%;height:auto;aspect-ratio:1}
+#gate:has(#ready-screen:not([hidden])){min-height:max(100svh,640px);padding-block:36px}
+#ready-screen:not([hidden]){display:grid;position:absolute;top:50%;left:50%;translate:-50% -50%;width:min(86%,550px);padding:0;background:none;animation:none;z-index:6}
+#ready-screen .eyebrow,#ready-name{position:absolute;width:100%;margin:0}
+#ready-screen .eyebrow{bottom:calc(100% + 24px);color:#efd3ab}
+#ready-name{bottom:calc(100% + 53px);font:italic clamp(25px,6.6vw,42px)/1.07 var(--serif);text-wrap:balance;color:#fff4df}
+#open{position:relative;display:grid;justify-items:center;border:0;background:none;color:#ffe9ca;padding:0;margin:auto}
+.wax{display:block;width:clamp(110px,29vw,164px);aspect-ratio:1;transition:transform .45s}
+#open:hover .wax{transform:scale(1.05)}
+#open span:last-child{position:absolute;top:calc(100% + 18px);width:280px;font:500 11px/1.5 var(--sans);text-transform:uppercase;letter-spacing:.17em;text-shadow:0 2px 5px #24020c}
+#switch{position:absolute;top:calc(100% + 51px);justify-self:center;color:#eed5bd}
+#gate:has(.opening) .wax{transform:scale(1.22) rotate(-12deg)}
+#petals{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50;perspective:850px}
+.rose-petal{position:absolute;top:50%;left:50%;opacity:0;aspect-ratio:1;background:url(https://saleevastudio.github.io/boda/petalo.webp) center/contain no-repeat}
+.hero:before,.hero:after{background-image:var(--ivory-roses);filter:drop-shadow(0 5px 7px #68472e29);width:min(44vw,28vh,360px);z-index:0}
+.hero{padding:clamp(82px,13vh,150px) 28px clamp(90px,13vh,150px);min-height:100svh}
+.hero h1{font-size:clamp(3.2rem,14vw,8rem);line-height:.96}
+.hero .hero-copy{font-size:1.26rem;text-wrap:balance}
+.hero .address-to{max-width:90%;text-wrap:balance;font-size:1.3rem}
+.hero .scroll-hint{margin-top:24px}
+@media(max-width:540px){#gate:before,#gate:after{width:43vw}#gate .gate-top .eyebrow{font-size:10px;letter-spacing:.12em}}
+@media(prefers-reduced-motion:reduce){.wax,#gate:before,#gate:after{transition:none}}
+.dedication{position:absolute;bottom:calc(100% + 28px);width:100%}
+.dedication #ready-name,#ready-screen .dedication .eyebrow{position:static}
+#ready-screen .dedication .eyebrow{margin-bottom:13px}
+#gate:has(#ready-screen:not([hidden])) .gate-body{position:static}
+#gate:has(#ready-screen:not([hidden])) #envelope{aspect-ratio:auto}
+#gate #envelope .envelope-left:after,#gate #envelope .envelope-right:after{content:'';position:absolute;inset:0;background:linear-gradient(45deg,transparent 48%,#ffdfa51c);pointer-events:none}
+#gate #envelope .envelope-flap{background-image:linear-gradient(145deg,#701929d9,#440a17ed),url(https://saleevastudio.github.io/boda/floral.webp)}
+#gate:has(.opening) #ready-screen{pointer-events:none}
+@media(max-height:700px){.dedication #ready-name{font-size:23px}#gate:before,#gate:after{width:min(37vw,180px)}}
