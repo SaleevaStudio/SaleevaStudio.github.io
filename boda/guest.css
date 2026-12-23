@@ -27,7 +27,7 @@ body{background:#f7ecdf}.gate{min-height:100dvh;color:#fbedda;display:flex;flex-
 .hero-top .ornament{font-size:0;background:url(https://saleevastudio.github.io/boda/butterfly.webp) center/contain no-repeat;width:115px;height:85px;animation:wings 1.45s ease-in-out infinite alternate,flight 3s ease-out both}
 @keyframes wings{50%{transform:scaleX(.45)}}
 @keyframes flight{from{translate:-35vw 34vh;rotate:-32deg}60%{translate:13vw 8vh;rotate:18deg}to{translate:0;rotate:0deg}}
-@keyframes ink{from{filter:blur(16px);opacity:0;transform:translateY(20px)}to{filter:none;opacity:1;transform:none}}
+@keyframes ink{from{opacity:0;transform:translateY(20px)}to{filter:none;opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.hero h1,.hero-top .ornament{animation:none}}
 
 #family-response{border:0;min-width:0;padding:0;margin:0}
@@ -306,13 +306,18 @@ html,body,#gate,#invitation{background:var(--claret);color:var(--pearl)}
 #invitation .hero{padding-block:65px}
 
 
-/* Papel continuo y contraste localizado bajo el texto. */
+/* Papel marfil continuo y tipografía roja. */
 #invitation{
  --paper:#faf7f0;
  --edge:max(clamp(18px,5.75vw,55px),calc(50% - 360px));
- background:
- var(--paper) url(https://saleevastudio.github.io/boda/papel-marfil.webp) center top / clamp(340px,100vw,610px) auto repeat;
- background-blend-mode:normal
+ --red:#880616;
+ --pearl:var(--red);--platinum:var(--red);
+ background:var(--paper);color:var(--red);text-shadow:none
+}
+/* El papel permanece en el visor incluso en móviles sin background-attachment:fixed. */
+#invitation::before{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+ background:linear-gradient(#ffffff5c,#ffffff5c),url(https://saleevastudio.github.io/boda/papel-marfil.webp) center top / clamp(340px,100vw,610px) auto repeat
 }
 #invitation>:is(section,footer){
  padding-inline:calc(var(--edge) + 8px);
@@ -329,17 +334,18 @@ body:has(#invitation[hidden]) #music{
 }
 #gate .gate-bottom{max-width:min(60vw,calc(100% - 72px));overflow-wrap:anywhere}
 
-/* La sombra clara sigue cada letra incluso cuando el texto pasa a otra línea. */
-#invitation{
- --soft-ink:0 0 2px var(--paper),0 0 4px var(--paper),0 0 6px var(--paper),0 0 9px var(--paper),0 0 12px var(--paper)
+
+main#invitation.invitation :is(h1,h1 i,h2,h3,p,figcaption,legend,label,strong,span,a,button,input,textarea,select,.event-name,.member-state,.entry-ticket,.choice input:checked+span,.event-card .text-link,.rsvp label,.rsvp>p,.moment h3,.hero h1 i,.rsvp .eyebrow,.status.good,:where(#white-note,#family-capacity)){
+ color:var(--red);font-weight:600;text-shadow:none
 }
-main#invitation.invitation :is(h1,h1 span,h1 i,h2,h3,p,figcaption,legend,label,strong,span,a,button,input,textarea,select,.event-name,.member-state,.entry-ticket){
- text-shadow:var(--soft-ink)
+main#invitation.invitation :is(h1,h2,h3,.hero h1,.hero h1 i,.moment h3,.event-card h3){
+ letter-spacing:.012em;line-height:1.08
 }
-#invitation :is(.hero-content>p,.hero h1 span,.hero h1 i,.moment h3,.moment p,.event-card h3,.event-card p,.inv-footer h2,.inv-footer p,.attire p,.rsvp>p,.countdown h2,.countdown p,.rsvp h2,figcaption){
- width:fit-content;max-width:100%;margin-inline:auto
-}
-#invitation .moment :is(h3,p){margin-inline:0}
-#invitation :is(.hero-content>p,.hero h1 span,.hero h1 i,.moment h3,.moment p,.event-card h3,.event-card p,.inv-footer h2,.inv-footer p,.attire p,.rsvp>p,.countdown h2,.countdown p,.rsvp h2,figcaption,.count-grid strong,.choice span,.btn,.text-link,textarea,select,input:not([type=radio])){
- -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)
-}
+main#invitation.invitation :is(.hero h1 span,.inv-footer h2,.count-grid strong){font-weight:700}
+main#invitation.invitation :is(.hero h1 span,.hero h1 i){letter-spacing:.005em}
+main#invitation.invitation .hero h1{font-size:clamp(2.65rem,14vw,7.5rem)}
+main#invitation.invitation :is(.hero-content,.hero h1){max-width:100%;min-width:0}
+main#invitation.invitation :is(.btn,.event-card .text-link,.choice span,.family-member select,.family-member input,#leave){border-color:var(--red)}
+#invitation .choice input:checked+span{box-shadow:inset 0 0 0 2px var(--red)}
+#invitation .moment>div:before{background:var(--red);box-shadow:0 0 0 3px var(--paper)}
+body:has(#invitation:not([hidden])) :is(#language,#music){border-color:#880616;color:#880616}
