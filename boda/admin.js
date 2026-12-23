@@ -257,9 +257,11 @@ function drawCover(canvas,inv,s,paper,seal){
   c.font=(italic?'italic ':'')+size+'px Wedding, Georgia, serif'
   c.fillStyle='#fff9f3';c.fillText(str,540,y,width)
  }
- line('De',126,54,500,true)
- line(s.name1+' & '+s.name2,268,106,918,true)
- line('Con cariño para',445,56,780,true)
+ line('De',82,48,500,true)
+ line('Marlen Rosa Andrade Blanco',181,74,946,true)
+ line('&',269,62,160,true)
+ line('Galiaskar Damirovich Saleev',359,74,946,true)
+ line('Con cariño para',482,52,780,true)
  const name=inv.name.trim().replace(/\s+/g,' ')
  let lines=[],size=68
  for(;size>=28;size-=2){
@@ -280,7 +282,7 @@ function drawCover(canvas,inv,s,paper,seal){
   if(lines.length*size*1.14<=228&&lines.every(v=>width(v)<=872))break
  }
  size=Math.min(size,200/lines.length)
- lines.forEach((v,i)=>line(v,624+(i-(lines.length-1)/2)*size*1.14,size,872))
+ lines.forEach((v,i)=>line(v,646+(i-(lines.length-1)/2)*size*1.14,size,872))
  c.save();c.shadowOffsetY=14;c.shadowBlur=26;c.shadowColor='#210009cc'
  c.drawImage(seal,380,800,320,320);c.restore()
  const qr=new CoverQR(5,0)
