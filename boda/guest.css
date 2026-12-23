@@ -227,3 +227,24 @@ html[lang=ru] .count-grid small,html[lang=ru] .count-grid span{letter-spacing:0;
 #invitation .moment img,#invitation .looks img{filter:grayscale(1)}
 #petals{z-index:68}
 #gate.dissolve{min-height:100dvh;pointer-events:none}
+
+/* One continuous sheet of burgundy paper with silver lettering. */
+:root{--claret:#590e20;--platinum:#e2e5eb;--pearl:#fbfafc;--filigree:#c6ccd6a8;--foil:linear-gradient(115deg,#c1c6d0,#f6f7fa 44%,#c2c8d2)}
+html,body,#gate,#invitation{background:var(--claret);color:var(--pearl)}
+#invitation{background-image:linear-gradient(#590e20d9,#590e20d9),url(https://saleevastudio.github.io/boda/relieve-vino.webp);background-size:clamp(390px,100vw,900px) auto;background-position:top center}
+#invitation>:is(section,footer){background:transparent;color:var(--pearl)}
+#invitation>:is(section,footer)::before{content:none}
+#invitation :is(.hero-date,.hero-city,.address-to,.hero-top,.scroll-hint,.eyebrow,.ornament,.muted,.count-grid span,.event-icon,.moment span,.rsvp>p,.rsvp-form label,.rsvp-form legend,.subtle,.family-member strong,.member-state,.light-status,#white-note,#family-capacity),
+#gate :is(.gate-copy,.eyebrow,label,.light-status,.gate-panel h1 i,#ready-name){color:var(--platinum)}
+#invitation :is(.hero h1,.hero h1 i,.schedule h2,.event-section h2,.attire h2,.moment h3,.event-card h3,.count-grid strong,.rsvp h2,.inv-footer h2),#gate #code-screen h1{color:var(--pearl);text-shadow:0 1px 5px #30061155}
+#invitation :is(.event-card,.family-member,.door-pass,.choice span,textarea,.entry-ticket),#gate input{color:var(--pearl);background:#590e2070;border:1px solid var(--filigree);box-shadow:none}
+#invitation .event-card:after,#invitation .attire-note,#gate .envelope-border{border-color:#cdd3e055}
+#invitation .moment>div:before{background:var(--platinum);box-shadow:0 0 0 3px var(--claret)}
+#invitation .moment img,#invitation .looks img{filter:grayscale(1) invert(1) brightness(1.45);mix-blend-mode:screen}
+#invitation :is(.btn,.event-card .text-link,.family-member select,.family-member input,.choice input:checked+span,.preview-note),#gate .btn.gold,#language,#music{background:var(--foil);color:#4b0d1d;border-color:#e4e6ed;box-shadow:none}
+#invitation select option{background:#e2e5eb;color:#4b0d1d}
+#invitation textarea::placeholder,#gate input::placeholder{color:#d2cbd3}
+#invitation .status.good{color:#fff;font-weight:600}
+#gate .letter-preview{background:var(--foil);color:var(--claret)}
+#gate .letter-preview i{color:#616776}
+#gate:has(#ready-screen:not([hidden])) #envelope{background:linear-gradient(#590e20c7,#590e20c7),url(https://saleevastudio.github.io/boda/relieve-vino.webp) center/cover}
