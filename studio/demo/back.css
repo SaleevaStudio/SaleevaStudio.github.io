@@ -1,0 +1,4 @@
+.returnDemo{position:fixed;top:max(env(safe-area-inset-top),8px);left:9px;z-index:2000;display:block;padding:7px 11px;background:#fff9f1;color:#471125;font:12px/1.3 Georgia,serif;text-decoration:none;border:1px solid #d6c6bd;border-radius:20px}
+.demo-line{background:#022c22;color:white;font:13px/1.4 system-ui;padding:10px 4%;display:flex;justify-content:space-between;gap:15px}
+.demo-line a{text-decoration:underline}
+.demo-pic{display:block;width:100%;height:clamp(125px,24vh,240px);object-fit:cover;border-radius:12px;margin:12px 0}
