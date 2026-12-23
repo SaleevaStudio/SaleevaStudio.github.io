@@ -172,3 +172,32 @@ body:has(#invitation:not([hidden]))::before{top:max(4px,env(safe-area-inset-top)
 body:has(#invitation:not([hidden]))::after{bottom:max(4px,env(safe-area-inset-bottom));left:4px;transform:rotate(180deg)}
 #invitation :is(input,textarea,select,button,a){scroll-margin-block:20svh}
 #invitation .inv-footer{padding-bottom:max(110px,18svh)}
+
+#gate::before,#gate::after{display:none!important}
+#gate:has(#ready-screen[hidden]) .gate-body{padding-block:10px}
+#gate.dissolve{position:fixed;inset:0;z-index:60;pointer-events:none}
+#invitation{animation:none}
+.hero-frame{display:none}
+body:has(#invitation:not([hidden]))>.hero-frame{display:block;position:fixed;inset:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));border:1px solid #bc965eb8;z-index:5;pointer-events:none}
+.hero-frame::before{inset:4px;border-color:#bc965e75}
+body:has(#invitation:not([hidden]))::before,body:has(#invitation:not([hidden]))::after{width:min(27vw,15svh,200px);z-index:7}
+#invitation :is(.schedule,.event-section,.stay,.attire) h2{font-style:italic;display:flex;align-items:center;justify-content:center;gap:14px;color:#711b30;font-size:clamp(2.45rem,10vw,3.8rem)}
+#invitation :is(.schedule,.event-section,.stay,.attire) h2::before,#invitation :is(.schedule,.event-section,.stay,.attire) h2::after{content:'';width:min(10vw,58px);height:1px;background:#b58d5b}
+#agenda{margin:28px auto 0;max-width:400px}
+.moment{display:grid;grid-template-columns:30% 1fr;align-items:center;text-align:left;gap:20px}
+.moment img{width:72%;max-width:76px;height:72px;object-fit:contain;justify-self:end}
+.moment>div{position:relative;padding:19px 0 19px 21px;border-left:1px solid #b69465;overflow-wrap:anywhere}
+.moment>div:before{content:'';position:absolute;top:50%;left:-5px;width:9px;height:9px;background:#782035;border-radius:50%}
+.moment h3,.stay h3{margin:0 0 4px;color:#711b30;font:italic 1.95rem/1.05 var(--serif)}
+.moment span{font-size:.84rem;color:#66472f}
+.moment p,.stay p{font:1.2rem/1.35 var(--serif);margin:5px 0;white-space:pre-line}
+.stay a{margin-top:16px}
+.venue-photo{width:100%;height:145px;object-fit:cover;border-radius:5px}
+.event-card .text-link{display:inline-block;background:#711b30;color:#fff4db;border-radius:25px;padding:12px 19px;text-decoration:none}
+.looks{display:flex;max-width:400px;margin:26px auto;justify-content:center}
+.looks figure{margin:0;width:50%}
+.looks img{height:clamp(162px,48vw,228px);max-width:94%;object-fit:contain}
+.looks figcaption{font:italic 1.22rem var(--serif);margin-top:10px}
+#white-note{color:#782035}
+@media(prefers-reduced-motion:no-preference){body:has(#invitation:not([hidden]))>.hero-frame,body:has(#invitation:not([hidden]))::before,body:has(#invitation:not([hidden]))::after{animation:frameFade 1.6s ease both}}
+@keyframes frameFade{from{opacity:0}to{opacity:1}}
