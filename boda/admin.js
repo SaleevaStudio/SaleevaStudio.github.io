@@ -9,7 +9,7 @@ function notify(text,error=false){clearTimeout(toastTimer);$('toast').textConten
 function status(id,v){$(id).textContent=v||''}
 async function api(path,body){const r=await fetch(path,{method:body===undefined?'GET':'POST',headers:body===undefined?{}:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),credentials:'same-origin',cache:'no-store'});let j;try{j=await r.json()}catch{throw new Error('No se pudo conectar con el servidor.')}if(r.status===401&&path!='/api/admin/login'&&!$('app').hidden){show('app',false);show('login');status('login-status','Sesión caducada. Accede de nuevo.')}if(!r.ok)throw new Error(j.error||'No se pudo completar la operación.');return j}
 async function load(){state=await api('/api/admin/state');show('login',false);show('app');renderAll()}
-function navigate(next){tab=next;document.querySelectorAll('.tab').forEach(e=>e.hidden=e.id!=='tab-'+next);document.querySelectorAll('#nav button').forEach(e=>e.classList.toggle('active',e.dataset.tab===next));$('page-title').textContent={summary:'Resumen',guests:'Invitados',tables:'Mesas',settings:'Invitación'}[next];window.scrollTo(0,0)}
+function navigate(next){if(next==="settings")refreshGallery();tab=next;document.querySelectorAll('.tab').forEach(e=>e.hidden=e.id!=='tab-'+next);document.querySelectorAll('#nav button').forEach(e=>e.classList.toggle('active',e.dataset.tab===next));$('page-title').textContent={summary:'Resumen',guests:'Invitados',tables:'Mesas',settings:'Invitación'}[next];window.scrollTo(0,0)}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>navigate(b.dataset.tab));document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>navigate(b.dataset.jump));document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
 $('login-form').onsubmit=async e=>{e.preventDefault();$('login-btn').disabled=true;status('login-status','Comprobando…');try{await api('/api/admin/login',{password:$('password').value});$('password').value='';status('login-status','');await load()}catch(e){status('login-status',e.message)}finally{$('login-btn').disabled=false}};
 $('logout').onclick=async()=>{try{await api('/api/admin/logout',{});location.reload()}catch(e){notify(e.message,true)}};
@@ -31,7 +31,9 @@ function renderGuests(){
   const block=el('article','invite-group'),header=el('div','invite-head'),title=el('div','invite-title');
   title.append(el('strong','',inv.name),el('small','muted',inv.capacity+' '+(inv.capacity===1?'plaza':'plazas')+' · '+members.filter(g=>g.status==='yes').length+' confirmadas'+(inv.groupName?' · '+inv.groupName:'')));
   const action=btn('Copiar enlace',()=>copy(linkFor(inv)),'btn small');
-  header.append(title,action);block.append(header);
+  const download=btn('Descargar portada con QR',()=>downloadCover(inv,download))
+  const actions=el('div','cover-actions');actions.append(action,download)
+  header.append(title,actions);block.append(header);
   const items=el('div','invite-members');
   for(const g of members){
    const r=el('div','invite-person'),p=el('div','invite-person-name');
@@ -183,7 +185,7 @@ $('export-links').onclick=()=>{
  const rows=[['Invitación','Grupo','Plazas','Confirmados','Código','Enlace'],...state.invitations.map(i=>[i.name,i.groupName,i.capacity,state.guests.filter(g=>g.invitationId===i.id&&g.status==='yes').length,i.code,linkFor(i)])];
  const u=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(safe).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));let a=el('a');a.href=u;a.download='Invitaciones-Marlen-Galiaskar.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)
 };
-function renderAll(){renderSummary();renderGuests();renderTables();renderSettings()}
+function renderAll(){renderSummary();renderGuests();renderTables();renderSettings();if(tab==="settings")refreshGallery()}
 load().catch(()=>{show('app',false);show('login')});
 
 const panel=el('article','panel')
@@ -194,3 +196,117 @@ async function issue(stop){if(!confirm(stop?'¿Anular la clave del guardia?':'¿
 try{const j=await api('/api/admin/door',{stop});info.textContent=j.key?'Clave de turno · '+j.key:'Acceso revocado'}catch(e){notify(e.message,true)}}
 panel.append(link,info,btn('Crear clave de turno',()=>issue(false)),btn('Revocar',()=>issue(true)))
 $('tab-summary').append(panel)
+
+async function refreshGallery(){
+ try{
+  const {ids}=await api('/api/gallery'),list=$('gallery-items')
+  list.replaceChildren()
+  ids.forEach((id,i)=>{
+   const card=el('article'),img=el('img')
+   img.src='/api/gallery/'+id;img.alt='Foto '+(i+1);img.loading='lazy'
+   async function change(delta){
+    if(!delta&&!confirm('¿Eliminar esta foto de todas las invitaciones?'))return
+    try{await api('/api/gallery/'+(delta?'move':'delete'),{id,delta});await refreshGallery()}
+    catch(e){notify(e.message,true)}
+   }
+   const back=btn('←',()=>change(-1)),forward=btn('→',()=>change(1))
+   back.disabled=i===0;forward.disabled=i===ids.length-1
+   back.setAttribute('aria-label','Mover antes');forward.setAttribute('aria-label','Mover después')
+   card.append(img,back,forward,btn('Eliminar',()=>change(0)))
+   list.append(card)
+  })
+ }catch(e){status('gallery-status',e.message)}
+}
+$('gallery-files').onchange=async function(){
+ const files=Array.from(this.files)
+ this.value='';this.disabled=true
+ let done=0
+ const failed=[]
+ for(const file of files){
+  status('gallery-status','Preparando foto '+(done+failed.length+1)+' de '+files.length+'…')
+  let image
+  try{
+   image=await createImageBitmap(file,{imageOrientation:'from-image'})
+   const canvas=el('canvas'),scale=Math.min(1,1800/Math.max(image.width,image.height))
+   canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale))
+   const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height)
+   ctx.drawImage(image,0,0,canvas.width,canvas.height)
+   let blob
+   for(const q of [.9,.8,.67,.5]){
+    blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',q))
+    if(blob&&blob.size<=1400000)break
+   }
+   if(!blob)throw Error()
+   const r=await fetch('/api/gallery/upload',{method:'POST',body:blob})
+   if(!r.ok)throw Error()
+   done++
+  }catch{failed.push(file.name)}finally{image?.close()}
+ }
+ this.disabled=false
+ status('gallery-status',done+' fotos guardadas.'+(failed.length?' No se pudieron añadir '+failed.join(', ')+'. Prueba con JPG o PNG.':''))
+ await refreshGallery()
+}
+
+function drawCover(canvas,inv,s,paper,seal){
+ canvas.width=1080;canvas.height=1920
+ const c=canvas.getContext('2d')
+ c.drawImage(paper,-100,0,1280,1920)
+ c.fillStyle='#47001699';c.fillRect(0,0,1080,1920)
+ function flap(points,color){
+  c.save();c.beginPath()
+  points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath()
+  c.shadowBlur=42;c.shadowColor='#22000d';c.shadowOffsetY=15
+  c.fillStyle=color;c.fill();c.shadowBlur=0;c.strokeStyle='#e7cbd36b';c.lineWidth=2;c.stroke();c.restore()
+ }
+ flap([[-20,0],[540,960],[-20,1920]],'#62041fe6')
+ flap([[1100,0],[540,960],[1100,1920]],'#44041be8')
+ c.textAlign='center';c.textBaseline='middle'
+ function line(str,y,size,width=900,italic=false){
+  c.font=(italic?'italic ':'')+size+'px Wedding, Georgia, serif'
+  c.fillStyle='#fff9f3';c.fillText(str,540,y,width)
+ }
+ line(s.name1+' & '+s.name2,216,104,930,true)
+ c.fillStyle='#e8ced4';c.fillRect(430,306,220,2)
+ line('Con cariño para',470,51,620,true)
+ let lines=[],size=66
+ for(;size>=28;size-=2){
+  c.font=size+'px Wedding, Georgia, serif'
+  lines=['']
+  for(const word of inv.name.split(/\s+/)){
+   const last=lines.length-1,trial=(lines[last]+' '+word).trim()
+   if(lines[last]&&c.measureText(trial).width>735)lines.push(word)
+   else lines[last]=trial
+  }
+  if(lines.length*size*1.1<=260)break
+ }
+ size=Math.min(size,238/lines.length)
+ lines.forEach((v,i)=>line(v,648+(i-(lines.length-1)/2)*size*1.1,size,740))
+ c.save();c.shadowOffsetY=14;c.shadowBlur=26;c.shadowColor='#210009cc'
+ c.drawImage(seal,380,800,320,320);c.restore()
+ const qr=new CoverQR(5,0)
+ qr.addData(linkFor(inv));qr.make()
+ const n=qr.getModuleCount(),cell=6,side=(n+8)*cell,x=(1080-side)/2,y=1212
+ c.fillStyle='#ffffff';c.fillRect(x,y,side,side)
+ c.fillStyle='#330713'
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(qr.isDark(i,j))c.fillRect(x+(j+4)*cell,y+(i+4)*cell,cell,cell)
+ line('Escanea para abrir tu invitación',1542,43,850,true)
+ line(s.date.split('-').reverse().join('  ·  '),1720,56)
+ line(s.city,1795,46,850,true)
+}
+async function downloadCover(inv,button){
+ button.disabled=true;button.textContent='Preparando portada…'
+ try{
+  const asset=name=>new Promise((resolve,reject)=>{
+   const img=new Image();img.crossOrigin='anonymous';img.onload=()=>resolve(img);img.onerror=reject
+   img.src='https://saleevastudio.github.io/boda/'+name+'.webp'
+  })
+  const [paper,seal]=await Promise.all([asset('relieve-vino'),asset('lacre-plata'),document.fonts.load('italic 54px Wedding'),document.fonts.load('54px Wedding')])
+  const canvas=el('canvas')
+  drawCover(canvas,inv,state.settings,paper,seal)
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
+  const a=el('a');a.href=URL.createObjectURL(blob)
+  a.download='Invitación - '+inv.name.replace(/[\\/:*?"<>|]/g,' ').slice(0,100)+'.png'
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ }catch{notify('No se pudo preparar la portada. Comprueba tu conexión e inténtalo de nuevo.',true)}
+ finally{button.disabled=false;button.textContent='Descargar portada con QR'}
+}

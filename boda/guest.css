@@ -356,3 +356,23 @@ body:has(#invitation:not([hidden])) :is(#language,#music){border-color:#880616;c
  #gate:has(.opening) :is(#ready-screen,.gate-top,.gate-bottom){transition-duration:.8s}
  #gate #envelope.opening :is(.envelope-left,.envelope-right,.envelope-flap,.envelope-bottom){transition-duration:1.55s}
 }
+
+/* Apertura y secciones */
+#gate[aria-busy=true] *{animation:none!important}
+#invitation .memories{padding-block:46px}
+.photo-strip{display:flex;width:100%;max-width:500px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;margin:auto;aspect-ratio:4/5;border-radius:12px;background:#faf7f0}
+.photo-strip img{flex:0 0 100%;width:100%;min-width:0;height:100%;object-fit:contain;scroll-snap-align:start}
+.slide-controls{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:16px}
+.slide-controls button{border:1px solid currentColor;width:44px;height:44px;border-radius:50%;background:transparent;font:28px/1 var(--serif)}
+@media(prefers-reduced-motion:no-preference){
+ #gate #open .wax{transition-duration:1.55s}
+ #gate:has(.opening) :is(#ready-screen,.gate-top,.gate-bottom){transition-duration:1.65s}
+ #gate #envelope.opening :is(.envelope-left,.envelope-right,.envelope-flap,.envelope-bottom){transition-duration:2.7s}
+ #invitation .will-reveal{transition:opacity 1.15s ease,transform 1.25s cubic-bezier(.2,.7,.25,1)}
+ #invitation .will-reveal:not(.visible){opacity:0;transform:translateY(32px)}
+ #invitation .visible>h2,#invitation .visible .moment,#invitation .visible .event-card,#invitation .visible figure{animation:weddingRise 1s ease both}
+ #invitation .visible :is(.moment,.event-card,figure):nth-child(2){animation-delay:.16s}
+ #invitation .visible .moment:nth-child(3){animation-delay:.32s}
+ #invitation .visible .moment:nth-child(4){animation-delay:.48s}
+}
+@keyframes weddingRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}

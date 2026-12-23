@@ -60,3 +60,10 @@ body{background:#f8f2eb}.login{min-height:100dvh;display:grid;place-items:center
 .rotated .north{grid-row:1}.rotated .south{grid-row:3}
 .rotated .chair-line .plan-chair{flex:1 0 128px}
 .plan-chair{box-sizing:border-box}
+.cover-actions{display:flex;flex-wrap:wrap;gap:6px;max-width:100%}
+#gallery-tools{margin-bottom:20px}
+#gallery-tools label{cursor:pointer;justify-self:start}
+#gallery-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));gap:12px}
+#gallery-items article{max-width:240px;display:flex;flex-wrap:wrap;gap:5px}
+#gallery-items img{width:100%;height:155px;object-fit:contain;background:#faf7f0}
+#gallery-items button{flex:auto;min-height:40px;padding:6px}

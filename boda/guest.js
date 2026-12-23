@@ -5,11 +5,11 @@ const text=(id,v)=>{$(id).textContent=v??''};
 const show=(id,on=true)=>{$(id).hidden=!on};
 const setStatus=(id,v,ok=false)=>{text(id,v);$(id).classList.toggle('good',ok)};
 async function api(path,body){const r=await fetch(path,{method:body===undefined?'GET':'POST',headers:body===undefined?{}:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),credentials:'same-origin',cache:'no-store'});let j;try{j=await r.json()}catch{throw new Error('No se pudo conectar. Inténtalo de nuevo.')}if(!r.ok)throw new Error(j.error||'No se pudo completar la operación.');return j}
-function fillReady(d){data=d;show('language',!!d.guest.russian);show('code-screen',false);show('ready-screen');text('ready-name',d.guest.name);const g=document.querySelector('.gate-bottom');g.children[0].textContent=d.settings.date.split('-').reverse().join(' · ');g.children[2].textContent=d.settings.city;prepareAudio(d.settings)}
+function fillReady(d){data=d;show('language',!!d.guest.russian);show('code-screen',false);show('ready-screen');text('ready-name',d.guest.name);const g=document.querySelector('.gate-bottom');g.children[0].textContent=d.settings.date.split('-').reverse().join(' · ');g.children[2].textContent=d.settings.city;prepareAudio(d.settings);loadPhotos()}
 async function verify(code){$('verify').disabled=true;setStatus('gate-status','Comprobando invitación…');try{let d=await api('/api/guest/login',{code});fillReady(d);history.replaceState(null,'',location.pathname);$('code').value='';setStatus('gate-status','')}catch(e){setStatus('gate-status',e.message)}finally{$('verify').disabled=false}}
 $('code-form').addEventListener('submit',e=>{e.preventDefault();verify($('code').value.trim())});
 async function init(){const p=new URLSearchParams(location.search);preview=p.get('preview')==='1';if(preview){try{let d=await api('/api/admin/preview');fillReady(d);return}catch{setStatus('gate-status','La vista previa requiere acceder al panel de administración.');preview=false}}
-let fragment=location.hash.slice(1);if(fragment){history.replaceState(null,'',location.pathname);if(/^[A-Z0-9-]{8,64}$/i.test(fragment)){ $('code').value=fragment;await verify(fragment);return}}
+let fragment=location.hash.slice(1);if(fragment){if(/^[A-Z0-9-]{8,64}$/i.test(fragment)){ $('code').value=fragment;await verify(fragment);return}}
 try{fillReady(await api('/api/guest/me'))}catch{/* anonymous */}
 }
 function mapLink(address){
@@ -71,7 +71,7 @@ function openingPace(seconds){
   if(Math.abs(closest-target)<380)return closest-t
   return 343+Math.round((target-343)/650)*650-t
  }
- return {photo:cue(1450),petals:cue(800),reveal:cue(3500),finish:cue(8200)}
+ return {photo:cue(2813),petals:cue(1778),reveal:cue(5068),finish:cue(11038)}
 }
 $('open').onclick=async()=>{if(!data)return;$('open').disabled=true;play()
  const motion=Element.prototype.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -93,7 +93,19 @@ $('open').onclick=async()=>{if(!data)return;$('open').disabled=true;play()
   fade.finished.catch(()=>{}).then(()=>show('gate',false))
   $('invitation').animate([{opacity:.18},{opacity:1}],{duration:duration*.92,easing:'ease-out'})
  }else show('gate',false);
- window.scrollTo(0,0);if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');o.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>{el.classList.add('will-reveal');o.observe(el)})}};
+ window.scrollTo(0,0)
+ if(motion&&'IntersectionObserver'in window){
+  const observer=new IntersectionObserver(entries=>{
+   for(const {target,isIntersecting} of entries)if(isIntersecting){
+    target.classList.add('visible')
+    observer.unobserve(target)
+   }
+  },{threshold:0,rootMargin:'0px 0px -6% 0px'})
+  document.querySelectorAll('.reveal').forEach(section=>{
+   section.classList.add('will-reveal');observer.observe(section)
+  })
+ }
+};
 $('rsvp-form').onsubmit=async e=>{e.preventDefault();if(preview){setStatus('rsvp-status','Vista previa: no se guardan confirmaciones.',true);return}const f=new FormData(e.target),status=f.get('attending');let members; if(data.guest.capacity>1||data.guest.members?.some(m=>m.editable||m.arrived)){members=data.guest.members.map(m=>({id:m.id,status:m.arrived?m.status:f.get('attendance-'+m.id),...(m.editable?{name:m.arrived?m.name:f.get('name-'+m.id)||m.name}: {})}))}$('rsvp-send').disabled=true;setStatus('rsvp-status','Guardando…');try{const d=await api('/api/guest/rsvp',{status,members,note:$('note').value});data.guest=d.guest;renderRSVP(d.guest);displayPass(d.guest);setStatus('rsvp-status',d.guest.status==='yes'?'¡Gracias! La asistencia está confirmada.':'Gracias por avisarnos. La respuesta se ha guardado.',true)}catch(err){setStatus('rsvp-status',err.message)}finally{$('rsvp-send').disabled=false}};
 $('leave').onclick=async()=>{if(preview){window.close();location.href='/gestion';return}try{await api('/api/guest/logout',{})}catch{}location.href='/invitacion'};
 function escapeICS(s){return String(s||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;')}
@@ -142,7 +154,7 @@ async function scatterPetals(pace){
   const flight=petal.animate(Array.from({length:9},(_,j)=>{
    const t=j/8,x=drift*Math.sin(t*6+i),y=121*t
    return {transform:'translate3d('+x+'vw,'+y+'vh,0) rotate('+(i*31+t*290)+'deg) rotateY('+(65*Math.sin(i+t*10))+'deg)',opacity:j===0||j===8?0:j===7?.28:j===6?.66:.93,filter:j>=6?"blur("+((j-6)*4)+"px)":"none"}
-  }),{duration:pace.finish-pace.petals-1950-(i%4)*120,delay:pace.petals+Math.floor(i/6)*650,easing:'linear'})
+  }),{duration:pace.finish-pace.petals-3250-(i%4)*140,delay:pace.petals+Math.floor(i/4)*650,easing:'linear'})
   flights.push(flight.finished.catch(()=>{}))
  }
  await Promise.all(flights)
@@ -168,7 +180,7 @@ function fillSections(s){
 let ru=false
 const original=new WeakMap()
 const russianText={
- 'Con cariño para':'С любовью для вас','Toca el sello para abrir':'Нажмите на печать, чтобы открыть','Cochabamba, Bolivia':'Кочабамба, Боливия','Nuestra boda':'Наша свадьба','Descubre los detalles':'Подробнее','La cuenta atrás':'До нашей свадьбы','Falta muy poco...':'Осталось совсем немного…','Días':'Дни','Horas':'Часы','Minutos':'Минуты','Segundos':'Секунды','Guardar la fecha':'Добавить в календарь','Programa':'Программа','Ubicaciones':'Места проведения','Ceremonia':'Церемония','Cóctel':'Фуршет','Banquete':'Банкет','Fiesta':'Вечеринка','Celebración':'Торжество','Ver ubicación':'Открыть карту','Horario por confirmar':'Время уточняется','Dirección por confirmar':'Адрес уточняется','Código de vestimenta':'Дресс-код','Elegante':'Вечерний стиль','Vestido largo':'Длинное платье','Traje':'Костюм','El blanco queda reservado para la novia.':'Пожалуйста, оставьте белый цвет для невесты.','Tu respuesta':'Ваш ответ','¿Nos acompañas?':'Вы будете с нами?','Confirma tu asistencia':'Подтвердите участие','¡Sí, allí estaré!':'Да, приду!','No podré asistir':'Не смогу прийти','¿Quiénes asistirán?':'Кто придёт?','Mensaje para los novios (opcional)':'Пожелание молодожёнам (по желанию)','Enviar confirmación':'Отправить ответ','Con todo nuestro cariño':'С любовью','Gracias por formar parte de nuestra historia.':'Спасибо, что вы — часть нашей истории.','Cerrar invitación':'Закрыть приглашение','Selecciona asistencia':'Выберите ответ','Sí, asistirá':'Придёт','No asistirá':'Не придёт','Entrada registrada':'Вход зарегистрирован','Pases de entrada':'Пропуска','Muestra los pases de las personas presentes al guardia de seguridad.':'Покажите охране пропуск каждого гостя.','Guardando…':'Сохраняем…','¡Gracias! La asistencia está confirmada.':'Спасибо! Ваше участие подтверждено.','Gracias por avisarnos. La respuesta se ha guardado.':'Спасибо! Ваш ответ сохранён.','Tu respuesta está registrada. Puedes modificarla si lo necesitas.':'Ваш ответ сохранён. Вы можете изменить его.','Hay momentos que merecen ser compartidos. Nos hace mucha ilusión celebrar nuestro amor contigo.':'Есть моменты, которые хочется разделить с близкими. Мы будем счастливы отпраздновать нашу свадьбу вместе с вами!','Nos encantaría que nos acompañaras con un look elegante para la ocasión.':'Будем рады видеть вас в элегантных вечерних нарядах.','Escribe aquí tu mensaje...':'Напишите пожелание…','Pausar música':'Приостановить музыку','Reproducir música':'Включить музыку'
+ 'Con cariño para':'С любовью для вас','Toca el sello para abrir':'Нажмите на печать, чтобы открыть','Cochabamba, Bolivia':'Кочабамба, Боливия','Nuestra boda':'Наша свадьба','Descubre los detalles':'Подробнее','Nuestra historia':'Наша история','La cuenta atrás':'До нашей свадьбы','Falta muy poco...':'Осталось совсем немного…','Días':'Дни','Horas':'Часы','Minutos':'Минуты','Segundos':'Секунды','Guardar la fecha':'Добавить в календарь','Programa':'Программа','Ubicaciones':'Места проведения','Ceremonia':'Церемония','Cóctel':'Фуршет','Banquete':'Банкет','Fiesta':'Вечеринка','Celebración':'Торжество','Ver ubicación':'Открыть карту','Horario por confirmar':'Время уточняется','Dirección por confirmar':'Адрес уточняется','Código de vestimenta':'Дресс-код','Elegante':'Вечерний стиль','Vestido largo':'Длинное платье','Traje':'Костюм','El blanco queda reservado para la novia.':'Пожалуйста, оставьте белый цвет для невесты.','Tu respuesta':'Ваш ответ','¿Nos acompañas?':'Вы будете с нами?','Confirma tu asistencia':'Подтвердите участие','¡Sí, allí estaré!':'Да, приду!','No podré asistir':'Не смогу прийти','¿Quiénes asistirán?':'Кто придёт?','Mensaje para los novios (opcional)':'Пожелание молодожёнам (по желанию)','Enviar confirmación':'Отправить ответ','Con todo nuestro cariño':'С любовью','Gracias por formar parte de nuestra historia.':'Спасибо, что вы — часть нашей истории.','Cerrar invitación':'Закрыть приглашение','Selecciona asistencia':'Выберите ответ','Sí, asistirá':'Придёт','No asistirá':'Не придёт','Entrada registrada':'Вход зарегистрирован','Pases de entrada':'Пропуска','Muestra los pases de las personas presentes al guardia de seguridad.':'Покажите охране пропуск каждого гостя.','Guardando…':'Сохраняем…','¡Gracias! La asistencia está confirmada.':'Спасибо! Ваше участие подтверждено.','Gracias por avisarnos. La respuesta se ha guardado.':'Спасибо! Ваш ответ сохранён.','Tu respuesta está registrada. Puedes modificarla si lo necesitas.':'Ваш ответ сохранён. Вы можете изменить его.','Hay momentos que merecen ser compartidos. Nos hace mucha ilusión celebrar nuestro amor contigo.':'Есть моменты, которые хочется разделить с близкими. Мы будем счастливы отпраздновать нашу свадьбу вместе с вами!','Nos encantaría que nos acompañaras con un look elegante para la ocasión.':'Будем рады видеть вас в элегантных вечерних нарядах.','Escribe aquí tu mensaje...':'Напишите пожелание…','Pausar música':'Приостановить музыку','Reproducir música':'Включить музыку'
 }
 function translateNode(node){
  if(!node||node.parentElement?.closest('script,style,textarea,#language,#note,.entry-ticket,.member-name'))return
@@ -200,4 +212,31 @@ new MutationObserver(records=>{
  if(!ru)return
  for(const record of records)for(const child of record.addedNodes)translateNode(child)
 }).observe(document.body,{childList:true,subtree:true})
-init()
+async function loadPhotos(){
+ try{
+  const {ids}=await api('/api/gallery')
+  if(!ids.length)return
+  const strip=$('slides')
+  ids.forEach((id,i)=>{
+   const img=new Image()
+   img.alt=(ru?'Фото ':'Foto ')+(i+1)
+   img.loading=i?'lazy':'eager'
+   img.src='/api/gallery/'+id
+   strip.append(img)
+  })
+  const index=()=>Math.round(strip.scrollLeft/(strip.clientWidth||1))
+  const update=()=>text('photo-position',(index()+1)+' / '+ids.length)
+  function move(delta){
+   const next=(index()+delta+ids.length)%ids.length
+   strip.scrollTo({left:next*strip.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+  }
+  $('back-photo').onclick=()=>move(-1)
+  $('next-photo').onclick=()=>move(1)
+  strip.onscroll=update
+  show('slide-controls',ids.length>1);show('memories');update()
+ }catch{/* La galería es opcional. */}
+}
+init().finally(()=>{
+ const gate=$('gate')
+ gate.style.visibility='visible';gate.removeAttribute('aria-busy')
+})

@@ -119,7 +119,40 @@ const CHUNK=256*1024,MAX_MUSIC=6*1024*1024;
 function checkAudio(data,mime){if(data.length<12)return false;const a=String.fromCharCode(...data.slice(0,12));if(mime==='audio/mpeg')return a.startsWith('ID3')||(data[0]===255&&(data[1]&224)===224);if(mime==='audio/mp4')return a.slice(4,8)==='ftyp';if(mime==='audio/ogg')return a.startsWith('OggS');if(mime==='audio/wav')return a.startsWith('RIFF')&&a.slice(8,12)==='WAVE';return false}
 async function uploadMusic(req,e){if(req.method!=='POST'||req.headers.get('Origin')!==new URL(req.url).origin)return error('Solicitud no válida.',403);if(!await session(req,e,'admin'))return error('Debes iniciar sesión.',401);const size=Number(req.headers.get('Content-Length')||0);if(size>MAX_MUSIC)return error('El archivo supera 6 MB.',413);const mime=req.headers.get('Content-Type');if(!['audio/mpeg','audio/mp4','audio/ogg','audio/wav'].includes(mime))return error('Formato de audio no compatible.');let name;try{name=string(decodeURIComponent(req.headers.get('X-Wedding-Filename')||''),140)||'Música de la boda'}catch{return error('Nombre de archivo no válido.')}const data=new Uint8Array(await req.arrayBuffer());if(data.length>MAX_MUSIC)return error('El archivo supera 6 MB.',413);if(!checkAudio(data,mime))return error('El archivo no parece contener audio compatible.');const stm=[e.DB.prepare('DELETE FROM music_chunks'),e.DB.prepare('INSERT INTO wedding_music(id,name,mime,size,updated_at) VALUES(1,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,mime=excluded.mime,size=excluded.size,updated_at=excluded.updated_at').bind(name,mime,data.length,now())];for(let i=0;i<data.length;i+=CHUNK)stm.push(e.DB.prepare('INSERT INTO music_chunks(part,audio) VALUES(?,?)').bind(i/CHUNK,b64(data.slice(i,Math.min(i+CHUNK,data.length)))));await e.DB.batch(stm);return json({ok:true})}
 async function serveMusic(req,e){if(req.method!=='GET'&&req.method!=='HEAD')return error('Método no permitido.',405);if(!(await session(req,e,'guest'))&&!(await session(req,e,'admin')))return error('Debes abrir una invitación.',401);const m=await e.DB.prepare('SELECT size,mime FROM wedding_music WHERE id=1').first();if(!m)return error('No hay música cargada.',404);let start=0,end=m.size-1,status=200;const r=req.headers.get('Range');if(r){const match=r.match(/^bytes=(\d*)-(\d*)$/);if(!match||(!match[1]&&!match[2]))return response('',m.mime,416,{'Content-Range':'bytes */'+m.size});if(!match[1]){const n=Number(match[2]);if(!n)return response('',m.mime,416,{'Content-Range':'bytes */'+m.size});start=Math.max(0,m.size-n)}else{start=Number(match[1]);if(match[2])end=Math.min(end,Number(match[2]))}if(start>end||start>=m.size)return response('',m.mime,416,{'Content-Range':'bytes */'+m.size});status=206}const headers={'Accept-Ranges':'bytes','Content-Length':String(end-start+1),...(status===206?{'Content-Range':'bytes '+start+'-'+end+'/'+m.size}:{})};if(req.method==='HEAD')return response(null,m.mime,status,headers);const parts=await e.DB.prepare('SELECT part,audio FROM music_chunks WHERE part BETWEEN ? AND ? ORDER BY part').bind(Math.floor(start/CHUNK),Math.floor(end/CHUNK)).all();const out=new Uint8Array(end-start+1);for(const p of parts.results){const buf=from64(p.audio);const a=Math.max(start,p.part*CHUNK),b=Math.min(end+1,p.part*CHUNK+buf.length);if(b>a)out.set(buf.slice(a-p.part*CHUNK,b-p.part*CHUNK),a-start)}return response(out,m.mime,status,headers)}
-async function handleApi(req,e,path){if(!e.CODE_KEY||e.CODE_KEY.length<32)return error('El servicio aún no está configurado.',503);if(path==='/api/music')return serveMusic(req,e);if(path==='/api/admin/music/upload')return uploadMusic(req,e);let b;if(req.method==='POST'){try{b=await readBody(req)}catch(err){return error('Solicitud no válida.',403)}}else if(req.method!=='GET')return error('Método no permitido.',405);
+async function gallery(req,e,path){
+ const read=req.method==='GET'
+ const admin=await session(req,e,'admin')
+ if(!admin&&(!read||!await session(req,e,'guest')))return error('Acceso privado.',401)
+ const db=e.DB
+ if(read){
+  if(path==='/api/gallery')return json({ids:(await db.prepare('SELECT id FROM wedding_gallery ORDER BY position,id').all()).results.map(x=>x.id)})
+  const id=path.match(/^\/api\/gallery\/(\d+)$/)?.[1]
+  if(!id)return error('Foto no disponible.',404)
+  const row=await db.prepare('SELECT photo FROM wedding_gallery WHERE id=?').bind(Number(id)).first()
+  return row?response(new Uint8Array(row.photo),'image/jpeg'):error('Foto no disponible.',404)
+ }
+ if(req.method!=='POST'||req.headers.get('Origin')!==new URL(req.url).origin)return error('Solicitud no válida.',403)
+ if(path==='/api/gallery/upload'){
+  if(req.headers.get('Content-Type')!=='image/jpeg'||Number(req.headers.get('Content-Length'))>1400000)return error('La foto debe ser JPEG de hasta 1,4 MB.')
+  const buf=await req.arrayBuffer(),a=new Uint8Array(buf)
+  if(a.length<100||a.length>1400000||a[0]!==255||a[1]!==216||a[2]!==255||a.at(-2)!==255||a.at(-1)!==217)return error('Foto no válida.')
+  await db.prepare('INSERT INTO wedding_gallery(position,photo) SELECT COALESCE(MAX(position),0)+1,? FROM wedding_gallery').bind(buf).run()
+  return json({ok:true})
+ }
+ let b
+ try{b=await readBody(req)}catch{return error('Solicitud no válida.')}
+ if(!Number.isSafeInteger(b.id))return error('Selecciona una foto.')
+ if(path==='/api/gallery/delete'){
+  await db.prepare('DELETE FROM wedding_gallery WHERE id=?').bind(b.id).run()
+ }else if(path==='/api/gallery/move'&&[1,-1].includes(b.delta)){
+  const rows=(await db.prepare('SELECT id,position FROM wedding_gallery ORDER BY position,id').all()).results
+  const i=rows.findIndex(x=>x.id===b.id),a=rows[i],c=rows[i+b.delta]
+  if(!a||!c)return error('Actualiza la lista.')
+  await db.prepare('UPDATE wedding_gallery SET position=CASE WHEN id=? THEN ? ELSE ? END WHERE (id=? AND position=?) OR (id=? AND position=?)').bind(a.id,c.position,a.position,a.id,a.position,c.id,c.position).run()
+ }else return error('Acción no válida.')
+ return json({ok:true})
+}
+async function handleApi(req,e,path){if(!e.CODE_KEY||e.CODE_KEY.length<32)return error('El servicio aún no está configurado.',503);if(path==='/api/gallery'||path.startsWith('/api/gallery/'))return gallery(req,e,path);if(path==='/api/music')return serveMusic(req,e);if(path==='/api/admin/music/upload')return uploadMusic(req,e);let b;if(req.method==='POST'){try{b=await readBody(req)}catch(err){return error('Solicitud no válida.',403)}}else if(req.method!=='GET')return error('Método no permitido.',405);
 if(path==='/api/door'&&b)return door(req,e,b);if(path==='/api/guest/login'&&b){if(!await loginRate(req,e,'guest'))return error('Demasiados intentos. Espera 15 minutos.',429);const code=normalizeCode(b.code);if(!/^[A-Z2-9]{16}$/.test(code))return error('Código de invitación incorrecto.',401);const g=await e.DB.prepare('SELECT id FROM guests WHERE code_hash=?').bind(await sha(code)).first();const d=g?await guestData(e,g.id):null;if(!d)return error('Código de invitación incorrecto.',401);return json(d,200,await newSession(req,e,'guest',g.id))}
 if(path==='/api/admin/login'&&b){if(!e.ADMIN_PASSWORD||e.ADMIN_PASSWORD.length<12)return error('El acceso de administración está pendiente de activar.',503);if(!await loginRate(req,e,'admin'))return error('Demasiados intentos. Espera 15 minutos.',429);const pass=typeof b.password==='string'?b.password:'';if(pass.length>256||!safeEq(await sha(pass),await sha(e.ADMIN_PASSWORD)))return error('Contraseña incorrecta.',401);return json({ok:true},200,await newSession(req,e,'admin'))}
 if(path==='/api/guest/logout'&&b)return logout(req,e,'guest');
