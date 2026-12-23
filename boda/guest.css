@@ -153,3 +153,22 @@ body{background:#500c1c}
  #gate .gate-top .tiny-line{width:58px}
  #gate .wax{width:clamp(96px,29vw,140px)}
 }
+
+/* The embossed paper is a neutral light and shadow layer behind the lettering. */
+#invitation > :is(section,footer){isolation:isolate;position:relative}
+#invitation > :is(section,footer)::before{
+ content:"";position:absolute;inset:0;z-index:-1;width:auto;height:auto;aspect-ratio:auto;
+ transform:none;pointer-events:none;background:url(https://saleevastudio.github.io/boda/relieve-vino.webp) center top / clamp(370px,100vw,760px) auto repeat;
+ filter:grayscale(1) brightness(2.6) contrast(1.35);mix-blend-mode:multiply;opacity:.105
+}
+#invitation > .rsvp::before{mix-blend-mode:soft-light;opacity:.42}
+#invitation .hero::after{content:none}
+body:has(#invitation:not([hidden]))::before,body:has(#invitation:not([hidden]))::after{
+ content:"";position:fixed;pointer-events:none;z-index:6;
+ width:min(30vw,17svh,240px);aspect-ratio:1;
+ background:var(--ivory-roses) center/contain no-repeat;filter:drop-shadow(0 3px 4px #52241b24)
+}
+body:has(#invitation:not([hidden]))::before{top:max(4px,env(safe-area-inset-top));right:4px}
+body:has(#invitation:not([hidden]))::after{bottom:max(4px,env(safe-area-inset-bottom));left:4px;transform:rotate(180deg)}
+#invitation :is(input,textarea,select,button,a){scroll-margin-block:20svh}
+#invitation .inv-footer{padding-bottom:max(110px,18svh)}

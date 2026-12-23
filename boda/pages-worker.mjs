@@ -1,0 +1,1 @@
+export default {async fetch(request,env){const url=new URL(request.url);if(url.hostname!=='marlen-galiaskar.pages.dev')return new Response('Acceso privado',{status:404});if(url.pathname==='/')url.pathname='/invitacion';return env.BODA.fetch(new Request(url,request))}}
