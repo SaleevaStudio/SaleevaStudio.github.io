@@ -435,3 +435,16 @@ main#invitation.invitation .kin h3::before{margin-bottom:var(--space)}
 }
 main#invitation.invitation #footer-names{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:calc(var(--space)*.5);font-size:clamp(1.25rem,6vw,2.7rem);line-height:1.2;text-wrap:balance}
 main#invitation.invitation #footer-names i{font-size:.92em;line-height:1;color:var(--red)}
+
+main#invitation.invitation .hero .address-to{width:100%;max-width:100%;margin-inline:auto;text-align:center;display:grid;gap:var(--space);justify-items:center;overflow-wrap:anywhere}
+#address-to{font-size:clamp(1.48rem,6vw,2.1rem);line-height:1.24;text-wrap:balance}
+main#invitation.invitation #verse{text-align:center;margin-inline:auto}
+main#invitation.invitation #verse blockquote{margin:0 auto 8px}
+#verse cite{font:600 1.08rem var(--serif)}
+main#invitation.invitation .countdown>h2{width:100%;box-sizing:border-box;text-align:center;padding:1.25rem 0 0;margin-inline:auto}
+main#invitation.invitation .countdown img.wedding-rings{align-self:center;display:block;margin-inline:auto;object-fit:contain;object-position:center}
+main#invitation.invitation #door-pass{width:100%;box-sizing:border-box;text-align:center;color:var(--red)}
+#door-pass .btn{display:inline-block;margin-top:16px;white-space:normal}
+#agenda .moment h3{overflow-wrap:anywhere}
+main#invitation.invitation .rings-crop{width:136px;height:80px;overflow:hidden;margin-inline:auto;align-self:center;position:relative}
+main#invitation.invitation .rings-crop img.wedding-rings{position:absolute;width:155px;height:auto;max-width:none;left:-22px;top:-102px}

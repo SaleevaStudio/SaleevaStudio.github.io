@@ -24,8 +24,10 @@ r=await api('/api/guest/rsvp',{status:'yes',note:'¡Enhorabuena!'},guest);assert
 const shift=(await api("/api/admin/door",{},admin)).data.key, ticket={key:shift,pass:r.data.guest.pass}; const check=await api("/api/door",ticket);assert.equal(check.status,200);const admission={...ticket,admit:true,version:check.data.version};assert.equal((await api("/api/door",admission)).status,200);assert.ok((await api("/api/door",admission)).status>=400);
 r=await api('/api/guest/rsvp',{status:'no',note:'Modificada'},guest);assert.equal(r.status,400);db.prepare('DELETE FROM arrivals WHERE guest=?').run(id);r=await api('/api/guest/rsvp',{status:'no',note:'Modificada'},guest);assert.equal(r.status,200);
 r=await api('/api/admin/state',undefined,admin);assert.equal(r.data.guests.length,1);assert.equal(r.data.guests[0].status,'no');
-r=await api('/api/admin/settings/save',{...st.settings,showTables:true,ceremonyAddress:'Dirección de prueba',partyTime:'20:00'},admin);assert.equal(r.status,200);
+r=await api('/api/admin/settings/save',{...st.settings,showTables:true,ceremonyAddress:'Dirección de prueba',partyTime:'20:00',partyFloor:'8',program:[{title:'Vals',time:'00:30'}]},admin);assert.equal(r.status,200);
 r=await api('/api/guest/me',undefined,guest);assert.equal(r.data.guest.table,'Mesa de prueba');assert.equal(r.data.settings.ceremonyAddress,'Dirección de prueba');
+assert.equal(r.data.settings.partyFloor,'8');assert.equal(r.data.settings.program[0].time,'00:30');
+r=await api('/api/admin/settings/save',{...st.settings,program:[{title:'Vals',time:'28:95'}]},admin);assert.equal(r.status,400);
 r=await api('/api/admin/regenerate',{id},admin);assert.equal(r.status,200);
 r=await api('/api/guest/me',undefined,guest);assert.equal(r.status,401);
 r=await api('/api/guest/login',{code});assert.equal(r.status,401);
