@@ -411,3 +411,27 @@ main#invitation.invitation .kin h3::before{content:"";display:block;width:46px;h
 main#invitation.invitation .kin p{font:italic 400 clamp(1.34rem,5.35vw,1.65rem)/1.4 var(--serif);margin:0 auto;white-space:pre-line;text-wrap:balance}
 #invitation .kin-grid>div{flex:1 1 220px}
 @media(max-width:580px){#invitation .kin-grid{display:block}}
+
+main#invitation.invitation{--space:clamp(16px,4.6vw,22px)}
+main#invitation.invitation>:is(section,footer):not([hidden]),
+main#invitation.invitation :is(.hero-content,.gift-panel):not([hidden]){
+ display:flex;flex-direction:column;align-items:stretch;gap:var(--space)
+}
+main#invitation.invitation>:is(section,footer):not([hidden]){
+ padding-block:calc(var(--space)*1.5);min-height:0;margin-block:0
+}
+main#invitation.invitation>.hero:not([hidden]){padding-top:max(68px,env(safe-area-inset-top))}
+main#invitation.invitation>.inv-footer:not([hidden]){padding-bottom:max(84px,env(safe-area-inset-bottom))}
+main#invitation.invitation>:is(section,footer)>*,main#invitation.invitation :is(.hero-content,.gift-panel)>*{margin-block:0!important}
+main#invitation.invitation :is(#agenda,.looks,.count-grid,.event-grid,.rsvp-form,.gift-panel){width:100%;box-sizing:border-box}
+main#invitation.invitation .family-bouquet{width:min(94%,365px);height:auto;margin-inline:auto;align-self:center}
+main#invitation.invitation .kin-grid{display:flex;row-gap:var(--space)}
+main#invitation.invitation .kin-grid:not(:has(>div:not([hidden]))){display:none}
+main#invitation.invitation .kin h3{margin:0 auto calc(var(--space)*.5)}
+main#invitation.invitation .kin h3::before{margin-bottom:var(--space)}
+@media(max-width:580px){
+ main#invitation.invitation .kin-grid{flex-direction:column}
+ main#invitation.invitation .kin-grid>div{flex:auto}
+}
+main#invitation.invitation #footer-names{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:calc(var(--space)*.5);font-size:clamp(1.25rem,6vw,2.7rem);line-height:1.2;text-wrap:balance}
+main#invitation.invitation #footer-names i{font-size:.92em;line-height:1;color:var(--red)}
