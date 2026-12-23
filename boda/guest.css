@@ -6,13 +6,13 @@ body{background:#f7ecdf}.gate{min-height:100dvh;color:#fbedda;display:flex;flex-
 .envelope.opening .letter-preview{z-index:3}
 
 
-#envelope>div[class^=envelope-]:not(.envelope-border){background:#751528 url(https://saleevastudio.github.io/boda/floral.webp) center/cover;transition:transform 1.1s cubic-bezier(.58,.02,.22,1) .14s}
+#envelope>div[class^=envelope-]:not(.envelope-border){background:#751528 url(https://saleevastudio.github.io/boda/relieve-vino.webp) center/cover;transition:transform 1.1s cubic-bezier(.58,.02,.22,1) .14s}
 #envelope>div:before,.hero:before,.hero:after{content:none}
 #envelope .envelope-left{filter:brightness(.85)}
 #envelope .envelope-right{filter:brightness(.74)}
 #envelope .envelope-bottom{filter:brightness(.93)}
 .gate:has(#ready-screen:not([hidden])) .gate-body{position:static}
-.gate:has(#ready-screen:not([hidden])) #envelope{position:absolute;inset:0;width:100%;height:100%;margin:0;filter:none;background:#fff8eb}
+.gate:has(#ready-screen:not([hidden])) #envelope{position:absolute;inset:0;width:100%;height:100%;margin:0;filter:none;background:#580e20}
 #ready-screen{position:relative;background:radial-gradient(ellipse,#390813ed 35%,transparent 73%);padding:75px 14px;text-shadow:0 2px 6px #260307}
 #ready-screen h1{overflow-wrap:anywhere}
 .gate:has(#ready-screen:not([hidden])) :is(.seal,.letter-preview,.envelope-back,.envelope-border){display:none}
@@ -46,8 +46,8 @@ body{background:#f7ecdf}.gate{min-height:100dvh;color:#fbedda;display:flex;flex-
 .entry-ticket strong{font:600 1.24rem/1.2 system-ui,sans-serif;letter-spacing:.14em;overflow-wrap:anywhere}
 
 :root{
- --wine-roses:url(https://saleevastudio.github.io/boda/ramo.webp);
- --ivory-roses:url(https://saleevastudio.github.io/boda/marfil.webp);
+ --wine-roses:url(https://saleevastudio.github.io/boda/rosas-blancas.webp);
+ --ivory-roses:url(https://saleevastudio.github.io/boda/rosas-blancas.webp);
  --gold-seal:url(https://saleevastudio.github.io/boda/lacre.webp)
 }
 #gate{isolation:isolate;background:#460d1a}
@@ -57,14 +57,14 @@ body{background:#f7ecdf}.gate{min-height:100dvh;color:#fbedda;display:flex;flex-
  transform:translate(14%,-15%);filter:drop-shadow(-5px 10px 9px #24051160);transition:opacity .6s .35s,transform 1.2s
 }
 #gate:after,.hero:after{top:auto;right:auto;bottom:0;left:0;transform:translate(-17%,18%) rotate(180deg);width:min(48vw,31vh,380px)}
-#gate:has(.opening):before,#gate:has(.opening):after{opacity:0}
+#gate:has(.opening):before,#gate:has(.opening):after{opacity:1}
 #gate .gate-top,#gate .gate-bottom{position:relative;z-index:4;text-shadow:0 2px 6px #31030a;color:#ffe9ca}
 #gate .gate-top{align-self:flex-start}
 #gate .gate-bottom{align-self:flex-end;flex-direction:column;align-items:end;gap:6px}
 #gate .gate-dot{display:none}
 #gate .gate-body{z-index:2}
 #gate #envelope>div[class^=envelope-]:not(.envelope-border){
- background:linear-gradient(125deg,#872634dc,#570f1cec 60%,#370916ea),url(https://saleevastudio.github.io/boda/floral.webp) center/cover
+ background:linear-gradient(125deg,#872634dc,#570f1cec 60%,#370916ea),url(https://saleevastudio.github.io/boda/relieve-vino.webp) center/cover
 }
 #gate #envelope .envelope-left{clip-path:polygon(0 0,52% 50%,0 100%);filter:brightness(1.18)}
 #gate #envelope .envelope-right{clip-path:polygon(100% 0,48% 50%,100% 100%);filter:brightness(.91)}
@@ -100,6 +100,56 @@ body{background:#f7ecdf}.gate{min-height:100dvh;color:#fbedda;display:flex;flex-
 #gate:has(#ready-screen:not([hidden])) .gate-body{position:static}
 #gate:has(#ready-screen:not([hidden])) #envelope{aspect-ratio:auto}
 #gate #envelope .envelope-left:after,#gate #envelope .envelope-right:after{content:'';position:absolute;inset:0;background:linear-gradient(45deg,transparent 48%,#ffdfa51c);pointer-events:none}
-#gate #envelope .envelope-flap{background-image:linear-gradient(145deg,#701929d9,#440a17ed),url(https://saleevastudio.github.io/boda/floral.webp)}
+#gate #envelope .envelope-flap{background-image:linear-gradient(145deg,#701929d9,#440a17ed),url(https://saleevastudio.github.io/boda/relieve-vino.webp)}
 #gate:has(.opening) #ready-screen{pointer-events:none}
 @media(max-height:700px){.dedication #ready-name{font-size:23px}#gate:before,#gate:after{width:min(37vw,180px)}}
+
+body{background:#500c1c}
+#gate:has(#ready-screen:not([hidden])) #envelope{
+ background:radial-gradient(ellipse at center,#7a1929aa,#430815aa),url(https://saleevastudio.github.io/boda/relieve-vino.webp) center/cover
+}
+#gate #envelope>div[class^=envelope-]:not(.envelope-border){
+ background:linear-gradient(130deg,#8c193118,#34020f42),url(https://saleevastudio.github.io/boda/relieve-vino.webp) center/cover
+}
+#gate .gate-top .eyebrow,#code-screen h1{
+ font-family:var(--serif);font-weight:400;font-style:italic;letter-spacing:-.025em;text-transform:none;color:#fff3dc
+}
+#gate .gate-top .eyebrow{font-size:clamp(23px,6.1vw,38px);line-height:1.15}
+#gate:has(#ready-screen:not([hidden])) .gate-top{max-width:65%;text-align:left}
+#gate:has(#ready-screen[hidden]) .gate-top{visibility:hidden}
+#gate .gate-top .tiny-line{margin:10px 0}
+#gate .dedication{text-shadow:0 2px 6px #24000b,0 1px 14px #250511}
+#gate:has(.opening):before{transform:translate(9%,-10%) scale(1.05)}
+#gate:has(.opening):after{transform:translate(-10%,11%) rotate(180deg) scale(1.06)}
+#gate:has(.opening) #envelope{filter:none}
+#invitation{background:var(--cream)}
+@media(max-width:420px){#gate .gate-top .eyebrow{font-size:clamp(21px,5.9vw,25px)}}
+
+/* Keep the rose heads inside the frame and the text clear of the foliage. */
+#gate:before,#gate:after,.hero:before,.hero:after{
+ width:min(41vw,26svh,355px);right:6px;top:max(6px,env(safe-area-inset-top));left:auto;bottom:auto;
+ transform:none;background-position:top right;background-size:contain;background-repeat:no-repeat
+}
+#gate:after,.hero:after{
+ top:auto;right:auto;left:6px;bottom:max(6px,env(safe-area-inset-bottom));transform:rotate(180deg)
+}
+#gate:has(.opening):before{transform:none}
+#gate:has(.opening):after{transform:rotate(180deg)}
+#gate:has(#ready-screen:not([hidden])){padding: max(34px,env(safe-area-inset-top)) 6vw max(32px,env(safe-area-inset-bottom));min-height:max(600px,100svh)}
+#gate:has(#ready-screen:not([hidden])) .gate-top{width:53vw;max-width:53vw}
+#gate .gate-top .eyebrow{display:block;font:italic 400 clamp(20px,5.5vw,36px)/1.12 var(--serif);letter-spacing:-.02em;text-transform:none;text-wrap:balance}
+#gate .gate-bottom{max-width:53vw}
+#gate .gate-bottom span{text-align:right}
+#gate:has(#ready-screen[hidden]) .gate-top{display:none}
+#gate:has(#ready-screen[hidden]) .gate-body{margin:auto;padding-block: min(22vw,14svh) 32px}
+#gate:has(#ready-screen[hidden]) .gate-bottom{margin-bottom:min(10vw,6svh)}
+.hero{padding-block:max(105px,min(33vw,23svh)) max(115px,min(35vw,23svh))}
+.hero .hero-top{max-width:52%}
+#gate .dedication{width:100%;left:0}
+@media(max-width:500px){
+ #ready-screen:not([hidden]){width:84%}
+ .dedication #ready-name{font-size:clamp(22px,6.3vw,30px);line-height:1.12}
+ #gate .gate-bottom{font-size:11px;letter-spacing:.045em}
+ #gate .gate-top .tiny-line{width:58px}
+ #gate .wax{width:clamp(96px,29vw,140px)}
+}
