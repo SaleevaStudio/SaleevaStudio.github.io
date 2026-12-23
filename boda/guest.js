@@ -27,9 +27,9 @@ $('open').onclick=async()=>{if(!data)return;$('open').disabled=true;play();$('en
   gate.classList.add('dissolve')
   gate.style.maskImage=gate.style.webkitMaskImage='linear-gradient(205deg,transparent 36%,#000 58%)'
   gate.style.maskSize=gate.style.webkitMaskSize='100% 300%'
-  const fade=gate.animate([{maskPosition:'0% 100%',webkitMaskPosition:'0% 100%',filter:'blur(0)'},{maskPosition:'0% 0%',webkitMaskPosition:'0% 0%',filter:'blur(9px)',opacity:0}],{duration:3100,easing:'ease-in-out',fill:'forwards'})
+  const fade=gate.animate([{maskPosition:'0% 100%',webkitMaskPosition:'0% 100%'},{maskPosition:'0% 0%',webkitMaskPosition:'0% 0%',opacity:0}],{duration:3100,easing:'ease-in-out',fill:'forwards'})
   fade.finished.catch(()=>{}).then(()=>show('gate',false))
-  $('invitation').animate([{opacity:.18,filter:'blur(10px)'},{opacity:1,filter:'blur(0)'}],{duration:2700,easing:'ease-out'})
+  $('invitation').animate([{opacity:.18},{opacity:1}],{duration:2700,easing:'ease-out'})
  }else show('gate',false);
  window.scrollTo(0,0);if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');o.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>{el.classList.add('will-reveal');o.observe(el)})}};
 $('rsvp-form').onsubmit=async e=>{e.preventDefault();if(preview){setStatus('rsvp-status','Vista previa: no se guardan confirmaciones.',true);return}const f=new FormData(e.target),status=f.get('attending');let members; if(data.guest.capacity>1||data.guest.members?.some(m=>m.editable||m.arrived)){members=data.guest.members.map(m=>({id:m.id,status:m.arrived?m.status:f.get('attendance-'+m.id),...(m.editable?{name:m.arrived?m.name:f.get('name-'+m.id)||m.name}: {})}))}$('rsvp-send').disabled=true;setStatus('rsvp-status','Guardando…');try{const d=await api('/api/guest/rsvp',{status,members,note:$('note').value});data.guest=d.guest;renderRSVP(d.guest);displayPass(d.guest);setStatus('rsvp-status',d.guest.status==='yes'?'¡Gracias! La asistencia está confirmada.':'Gracias por avisarnos. La respuesta se ha guardado.',true)}catch(err){setStatus('rsvp-status',err.message)}finally{$('rsvp-send').disabled=false}};

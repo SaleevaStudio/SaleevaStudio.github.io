@@ -48,7 +48,7 @@ body{background:#f7ecdf}.gate{min-height:100dvh;color:#fbedda;display:flex;flex-
 :root{
  --wine-roses:url(https://saleevastudio.github.io/boda/rosas-blancas.webp);
  --ivory-roses:url(https://saleevastudio.github.io/boda/rosas-blancas.webp);
- --gold-seal:url(https://saleevastudio.github.io/boda/lacre.webp)
+ --gold-seal:url(https://saleevastudio.github.io/boda/sello-mg-plata.webp)
 }
 #gate{isolation:isolate;background:#460d1a}
 #gate:before,#gate:after,.hero:before,.hero:after{
@@ -231,7 +231,7 @@ html[lang=ru] .count-grid small,html[lang=ru] .count-grid span{letter-spacing:0;
 /* One continuous sheet of burgundy paper with silver lettering. */
 :root{--claret:#590e20;--platinum:#e2e5eb;--pearl:#fbfafc;--filigree:#c6ccd6a8;--foil:linear-gradient(115deg,#c1c6d0,#f6f7fa 44%,#c2c8d2)}
 html,body,#gate,#invitation{background:var(--claret);color:var(--pearl)}
-#invitation{background-image:linear-gradient(#590e20d9,#590e20d9),url(https://saleevastudio.github.io/boda/relieve-vino.webp);background-size:clamp(390px,100vw,900px) auto;background-position:top center}
+#invitation{background-image:linear-gradient(#a5354b66,#a5354b66),url(https://saleevastudio.github.io/boda/relieve-vino.webp);background-size:clamp(360px,100vw,720px) auto;background-position:top center}
 #invitation>:is(section,footer){background:transparent;color:var(--pearl)}
 #invitation>:is(section,footer)::before{content:none}
 #invitation :is(.hero-date,.hero-city,.address-to,.hero-top,.scroll-hint,.eyebrow,.ornament,.muted,.count-grid span,.event-icon,.moment span,.rsvp>p,.rsvp-form label,.rsvp-form legend,.subtle,.family-member strong,.member-state,.light-status,#white-note,#family-capacity),
@@ -248,3 +248,16 @@ html,body,#gate,#invitation{background:var(--claret);color:var(--pearl)}
 #gate .letter-preview{background:var(--foil);color:var(--claret)}
 #gate .letter-preview i{color:#616776}
 #gate:has(#ready-screen:not([hidden])) #envelope{background:linear-gradient(#590e20c7,#590e20c7),url(https://saleevastudio.github.io/boda/relieve-vino.webp) center/cover}
+
+
+/* Satin silver monogram and lighter, sharply embossed inner paper. */
+#gate #envelope .seal,#gate .wax,#invitation .monogram{
+ background:var(--gold-seal) center/contain no-repeat;
+ filter:drop-shadow(0 5px 5px #28041088);border:0;border-radius:0;padding:0;box-shadow:none
+}
+#invitation .monogram{width:clamp(110px,31vw,152px);height:auto;aspect-ratio:1;margin:14px auto 0}
+#invitation .monogram:before,#invitation .monogram:after,#invitation .monogram i{display:none}
+#gate #open .wax{width:clamp(114px,32vw,166px)}
+#invitation{background-color:#b53750;background-blend-mode:normal,darken;--platinum:#f0f1f5;text-shadow:0 1px 3px #370412aa}
+#invitation :is(.btn,.text-link,select,input,.choice input:checked+span,.preview-note){text-shadow:none}
+#invitation .moment>div:before{box-shadow:0 0 0 3px #812139}
