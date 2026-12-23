@@ -31,22 +31,18 @@
 .paper-card span,#open-seal span{font:italic 4.2cqw Georgia,serif}
 .paper-card small{letter-spacing:.35cqw;font-size:1.6cqw}
 .paper-card img{width:14cqw;filter:drop-shadow(0 1cqw 1cqw #22000a)}
-#project-modal{width:min(465px,94vw);padding:clamp(16px,4vw,28px)}
-#project-modal h3{font-size:23px;margin:0}
-#sample-close{font-size:24px;border:0;background:none;color:inherit}
-#sample-os h4,#inside h4{font:italic 30px Georgia;margin:12px 0}
-#sample-os{padding:24px;background:#e4efe7}
-#sample-steps{padding-left:20px;line-height:2;color:#64736c}
-#sample-steps .done{color:#054835;font-weight:bold}
-#sample-steps .done:after{content:" ✓"}
-#open-seal,#inside{width:100%;min-height:385px}
-#open-seal{gap:36px;font:italic 18px Georgia}
-#open-seal span{font-size:29px}
-#open-seal img{width:98px}
-#inside{padding:24px 12px;text-align:center;background:#fffcf6;color:#820f27;animation:open-card .8s ease-out}
-#inside img{width:60%}
-#inside button{background:#790f26}
-@keyframes open-card{from{opacity:0;transform:translateY(12px)}}
-.sample-note{color:var(--muted);font-size:13px}
 @media(max-width:800px){.duo{grid-template-columns:1fr}.hero-figure img{height:auto}.folio .section-head{display:block}}
 @media(max-width:600px){.hero h1{font-size:clamp(40px,11vw,56px);letter-spacing:-.045em}.folio h2{font-size:39px}}
+
+.scene{position:relative;isolation:isolate;text-decoration:none}
+.folio-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;transition:transform .65s}
+.scene:hover .folio-photo{transform:scale(1.04)}
+.scene.wedding .folio-photo{object-position:center 36%}
+.folio .paper-card{width:39%;height:78%;margin-left:53%;transform:rotate(6deg);gap:4cqw}
+.folio .paper-card span{font-size:3.65cqw}
+.folio .desk{width:72%;transform:rotate(-3deg);margin-right:15%;margin-top:8%;box-shadow:0 10px 40px #102e2990}
+.folio .duo .btn{margin-top:auto}
+
+.os-identity{padding:3cqw 6cqw;background:#033c32ed;display:grid;justify-items:center;gap:1cqw;color:#fff;box-shadow:0 12px 45px #16342666;border-radius:1cqw}
+.os-identity img{width:24cqw;filter:brightness(0) invert(1)}
+.os-identity span{font:1.75cqw system-ui;text-transform:uppercase;letter-spacing:.3em}

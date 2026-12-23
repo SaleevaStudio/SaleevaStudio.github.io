@@ -65,7 +65,7 @@ function setEvent(prefix,s){
  if(!address){a.removeAttribute('href');return}
  a.href=direct||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([s.name,address,data.settings.city].filter(Boolean).join(', '))
 }
-function countdown(){clearInterval(timer);const target=new Date(data.settings.date+'T'+(data.settings.ceremonyTime||'00:00')+':00-04:00').getTime();function tick(){let diff=Math.max(0,Math.floor((target-Date.now())/1000));text('days',Math.floor(diff/86400));text('hours',String(Math.floor(diff%86400/3600)).padStart(2,'0'));text('mins',String(Math.floor(diff%3600/60)).padStart(2,'0'));text('secs',String(diff%60).padStart(2,'0'))}tick();timer=setInterval(tick,1000)}
+function countdown(){clearInterval(timer);const target=new Date(data.settings.date+'T'+(data.settings.ceremonyTime||'00:00')+':00+02:00').getTime();function tick(){let diff=Math.max(0,Math.floor((target-Date.now())/1000));text('days',Math.floor(diff/86400));text('hours',String(Math.floor(diff%86400/3600)).padStart(2,'0'));text('mins',String(Math.floor(diff%3600/60)).padStart(2,'0'));text('secs',String(diff%60).padStart(2,'0'))}tick();timer=setInterval(tick,1000)}
 function fillInvitation(){const {settings:s,guest:g}=data;document.title=s.name1+' & '+s.name2+' · Invitación';text('address-to',g.name);text('name1',s.name1.split(' ')[0]);text('name2',s.name2.split(' ')[0]);text('message',s.message);text('count-date',fmt(s.date));text('event-date',fmt(s.date));text('event-city',s.city);setEvent('ceremony',{name:s.ceremonyName,time:s.ceremonyTime,address:s.ceremonyAddress});setEvent('party',{name:s.partyName,time:s.partyTime,address:s.partyAddress});fillSections(s);text('dress',s.dress);text('dress-note',s.dressNote);text('footer-first',s.name1);text('footer-second',s.name2);text('rsvp-greeting',g.name+', nos haría mucha ilusión celebrar con '+(g.capacity>1?'vosotros.':'contigo.'));if(s.deadline){show('deadline');text('deadline','Por favor, confirma antes del '+fmt(s.deadline)+'.')}else show('deadline',false);if(g.table){show('table-info');text('table-info','Tu mesa: '+g.table)}else show('table-info',false);$('note').value=g.note||'';renderRSVP(g);if(g.status==='yes'||g.status==='no')setStatus('rsvp-status','Tu respuesta está registrada. Puedes modificarla si lo necesitas.',true);show('preview-note',preview);displayPass(g);countdown()}
 const audio=$('audio')
 let manuallyPaused=false
@@ -212,7 +212,7 @@ function displayPass(g,auto=false){
  p.replaceChildren();p.hidden=!passes.length
  if(!passes.length)return
  const s=data.settings
- const instructions=ru?'Сохраните это изображение и покажите его охране, чтобы подняться в банкетный зал'+(s.partyFloor?' на этаж '+s.partyFloor:'')+'.':'Guarda esta imagen y muéstrala al guardia de seguridad para poder subir al salón de eventos'+(s.partyFloor?' de la planta '+s.partyFloor:'')+'.'
+ const instructions=ru?'Сохраните это изображение и покажите его охране, чтобы подняться в банкетный зал'+(s.partyFloor?' на этаж '+s.partyFloor:'')+'.':'Este pase de muestra no da acceso a ningún evento. En una boda, aquí verías las instrucciones de entrada al salón'+(s.partyFloor?' de la planta '+s.partyFloor:'')+'.'
  p.append(make('h3','',ru?'Участие подтверждено':'Asistencia confirmada'),make('p','',instructions))
  for(const m of passes){const row=make('div','entry-ticket');row.append(make('span','',m.name),make('strong','',m.pass));p.append(row)}
  try{

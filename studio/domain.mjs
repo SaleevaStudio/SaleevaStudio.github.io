@@ -17,7 +17,7 @@ export default {async fetch(request){
  const art=/^\/boda\/(?:anillos|vestido|traje|baile|cena|copas|papel-marfil|muelle-marlen-galiaskar|petalo|butterfly|lacre-plata)\.webp$/.test(path)
  if(!allowed.has(path)&&!hotel&&!wedding&&!asset&&!art&&!bundle)return new Response('Página no encontrada.',{status:404})
  const src=hotel?'/studio/demo/etimos.html':wedding?'/studio/demo/boda.html':bundle?'/studio/demo/hotel.bin':path
- const res=await fetch('https://saleevastudio.github.io'+src,{method:request.method,redirect:'manual'})
+ const res=await fetch('https://saleevastudio.github.io'+src+(src.startsWith('/studio/')?'?release=20261223c':''),{method:request.method,redirect:'manual'})
  if(!res.ok)return new Response('Web temporalmente no disponible.',{status:503})
  const headers=new Headers({'Content-Type':bundle?'application/javascript; charset=utf-8':res.headers.get('Content-Type'),'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Cache-Control':hotel||wedding||path==='/'||bundle?'no-cache':'public, max-age=120'})
  if(hotel||wedding){
