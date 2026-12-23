@@ -12,7 +12,24 @@ async function init(){const p=new URLSearchParams(location.search);preview=p.get
 let fragment=location.hash.slice(1);if(fragment){history.replaceState(null,'',location.pathname);if(/^[A-Z0-9-]{8,64}$/i.test(fragment)){ $('code').value=fragment;await verify(fragment);return}}
 try{fillReady(await api('/api/guest/me'))}catch{/* anonymous */}
 }
-function setEvent(prefix,s){text(prefix+'-name',s.name);text(prefix+'-time',s.time?('Hora: '+s.time):'Horario por confirmar');text(prefix+'-address',s.address||'Dirección por confirmar');const a=$(prefix+'-map');a.hidden=!s.address;if(s.address)a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([s.name,s.address,data.settings.city].filter(Boolean).join(', '))}
+function mapLink(address){
+ try{
+  const u=new URL(address)
+  if(u.protocol!=='https:'||u.username||u.password||u.port)return ''
+  if(u.hostname==='maps.app.goo.gl'||u.hostname==='maps.google.com'||(u.hostname==='goo.gl'&&u.pathname.startsWith('/maps/'))||(['www.google.com','google.com','www.google.es','www.google.com.bo'].includes(u.hostname)&&u.pathname.startsWith('/maps/')))return u.href
+ }catch{}
+ return ''
+}
+function setEvent(prefix,s){
+ const address=(s.address||'').trim(), direct=mapLink(address)
+ text(prefix+'-name',s.name)
+ text(prefix+'-time',s.time?('Hora: '+s.time):'Horario por confirmar')
+ text(prefix+'-address',direct?data.settings.city:address||'Dirección por confirmar')
+ const a=$(prefix+'-map')
+ a.hidden=!address
+ if(!address){a.removeAttribute('href');return}
+ a.href=direct||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([s.name,address,data.settings.city].filter(Boolean).join(', '))
+}
 function countdown(){clearInterval(timer);const target=new Date(data.settings.date+'T'+(data.settings.ceremonyTime||'00:00')+':00-04:00').getTime();function tick(){let diff=Math.max(0,Math.floor((target-Date.now())/1000));text('days',Math.floor(diff/86400));text('hours',String(Math.floor(diff%86400/3600)).padStart(2,'0'));text('mins',String(Math.floor(diff%3600/60)).padStart(2,'0'));text('secs',String(diff%60).padStart(2,'0'))}tick();timer=setInterval(tick,1000)}
 function fillInvitation(){const {settings:s,guest:g}=data;document.title=s.name1+' & '+s.name2+' · Invitación';text('address-to','Para '+g.name);text('name1',s.name1);text('name2',s.name2);text('message',s.message);text('hero-date',s.date.split('-').reverse().join(' . '));text('city',s.city);text('count-date',fmt(s.date));text('event-date',fmt(s.date));text('event-city',s.city);setEvent('ceremony',{name:s.ceremonyName,time:s.ceremonyTime,address:s.ceremonyAddress});setEvent('party',{name:s.partyName,time:s.partyTime,address:s.partyAddress});fillSections(s);text('dress',s.dress);text('dress-note',s.dressNote);text('footer-names',s.name1+' & '+s.name2);text('rsvp-greeting',g.name+', nos haría mucha ilusión celebrar con '+(g.capacity>1?'vosotros.':'contigo.'));if(s.deadline){show('deadline');text('deadline','Por favor, confirma antes del '+fmt(s.deadline)+'.')}else show('deadline',false);if(g.table){show('table-info');text('table-info','Tu mesa: '+g.table)}else show('table-info',false);$('note').value=g.note||'';renderRSVP(g);if(g.status==='yes'||g.status==='no')setStatus('rsvp-status','Tu respuesta está registrada. Puedes modificarla si lo necesitas.',true);show('preview-note',preview);displayPass(g);countdown()}
 const audio=$('audio')
