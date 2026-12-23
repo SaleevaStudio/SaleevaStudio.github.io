@@ -242,6 +242,7 @@ function fillSections(s){
 let ru=false
 const original=new WeakMap()
 const russianText={
+ 'Esta invitación es personal e intransferible. Te rogamos que tengas en cuenta que el salón es pequeño y el número de invitados es limitado. No se podrá acceder sin invitación. Gracias por tu comprensión.':'Это именное приглашение, и его нельзя передавать другим. Просим учесть, что зал небольшой и количество гостей ограничено. Вход без приглашения невозможен. Спасибо за понимание.',
  '¡Nos casamos!':'Мы женимся!',
  'El destino nos puso en el mismo camino y ahora caminaremos juntos hasta el fin.':'Судьба свела нас на одном пути, и теперь мы пойдём по нему вместе до конца.',
  'El amor nunca se da por vencido, jamás pierde la fe, siempre tiene esperanzas y se mantiene firme en toda circunstancia.':'Любовь всё покрывает, всему верит, всего надеется, всё переносит.',
