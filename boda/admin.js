@@ -252,35 +252,35 @@ function drawCover(canvas,inv,s,paper,seal){
  const c=canvas.getContext('2d')
  c.drawImage(paper,-100,0,1280,1920)
  c.fillStyle='#47001699';c.fillRect(0,0,1080,1920)
- function flap(points,color){
-  c.save();c.beginPath()
-  points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath()
-  c.shadowBlur=42;c.shadowColor='#22000d';c.shadowOffsetY=15
-  c.fillStyle=color;c.fill();c.shadowBlur=0;c.strokeStyle='#e7cbd36b';c.lineWidth=2;c.stroke();c.restore()
- }
- flap([[-20,0],[540,960],[-20,1920]],'#62041fe6')
- flap([[1100,0],[540,960],[1100,1920]],'#44041be8')
  c.textAlign='center';c.textBaseline='middle'
  function line(str,y,size,width=900,italic=false){
   c.font=(italic?'italic ':'')+size+'px Wedding, Georgia, serif'
   c.fillStyle='#fff9f3';c.fillText(str,540,y,width)
  }
- line(s.name1+' & '+s.name2,216,104,930,true)
- c.fillStyle='#e8ced4';c.fillRect(430,306,220,2)
- line('Con cariño para',470,51,620,true)
- let lines=[],size=66
+ line('De',126,54,500,true)
+ line(s.name1+' & '+s.name2,268,106,918,true)
+ line('Con cariño para',445,56,780,true)
+ const name=inv.name.trim().replace(/\s+/g,' ')
+ let lines=[],size=68
  for(;size>=28;size-=2){
   c.font=size+'px Wedding, Georgia, serif'
+  const width=t=>c.measureText(t).width
+  if(width(name)<=872){lines=[name];break}
+  const pair=name.split(' y ')
+  if(pair.length===2&&width(pair[0])<=872&&width('y '+pair[1])<=872){
+   lines=[pair[0],'y '+pair[1]];break
+  }
+  if(pair.length===2&&size>46)continue
   lines=['']
-  for(const word of inv.name.split(/\s+/)){
+  for(const word of name.split(' ')){
    const last=lines.length-1,trial=(lines[last]+' '+word).trim()
-   if(lines[last]&&c.measureText(trial).width>735)lines.push(word)
+   if(lines[last]&&width(trial)>872)lines.push(word)
    else lines[last]=trial
   }
-  if(lines.length*size*1.1<=260)break
+  if(lines.length*size*1.14<=228&&lines.every(v=>width(v)<=872))break
  }
- size=Math.min(size,238/lines.length)
- lines.forEach((v,i)=>line(v,648+(i-(lines.length-1)/2)*size*1.1,size,740))
+ size=Math.min(size,200/lines.length)
+ lines.forEach((v,i)=>line(v,624+(i-(lines.length-1)/2)*size*1.14,size,872))
  c.save();c.shadowOffsetY=14;c.shadowBlur=26;c.shadowColor='#210009cc'
  c.drawImage(seal,380,800,320,320);c.restore()
  const qr=new CoverQR(5,0)
