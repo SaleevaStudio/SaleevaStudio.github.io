@@ -241,7 +241,7 @@ html,body,#gate,#invitation{background:var(--claret);color:var(--pearl)}
 #invitation .event-card:after,#invitation .attire-note,#gate .envelope-border{border-color:#cdd3e055}
 #invitation .moment>div:before{background:var(--platinum);box-shadow:0 0 0 3px var(--claret)}
 #invitation .moment img,#invitation .looks img{filter:grayscale(1) invert(1) brightness(1.45);mix-blend-mode:screen}
-#invitation :is(.btn,.event-card .text-link,.family-member select,.family-member input,.choice input:checked+span,.preview-note),#gate .btn.gold,#language,#music{background:var(--foil);color:#4b0d1d;border-color:#e4e6ed;box-shadow:none}
+
 #invitation select option{background:#e2e5eb;color:#4b0d1d}
 #invitation textarea::placeholder,#gate input::placeholder{color:#d2cbd3}
 #invitation .status.good{color:#fff;font-weight:600}
@@ -267,7 +267,7 @@ html,body,#gate,#invitation{background:var(--claret);color:var(--pearl)}
 
 
 @media(prefers-reduced-motion:reduce){#gate>.horizonte{transition:none}}
-#gate>.horizonte::before{content:"";position:absolute;inset:0;margin:auto;height:min(150vw,100dvh);width:min(100%,66.6667dvh);max-height:100%;aspect-ratio:2/3;background:url(https://saleevastudio.github.io/boda/puente-marbella.webp) center/contain no-repeat;mask-image:linear-gradient(transparent,#000 13% 94%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 13% 94%,transparent)}
+#gate>.horizonte::before{content:"";position:absolute;inset:0;margin:auto;height:min(150vw,100dvh);width:min(100%,66.6667dvh);max-height:100%;aspect-ratio:2/3;background:url(https://saleevastudio.github.io/boda/embarcadero-marbella.webp) center/contain no-repeat;mask-image:linear-gradient(transparent,#000 13% 94%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 13% 94%,transparent)}
 
 
 /* Papel blanco roto sin marco */
@@ -292,7 +292,17 @@ html,body,#gate,#invitation{background:var(--claret);color:var(--pearl)}
 #invitation .moment>div:before{background:#925569;box-shadow:0 0 0 3px #efd2d6}
 #invitation .moment img,#invitation .looks img{mix-blend-mode:normal;filter:saturate(.6) brightness(1.16);opacity:.82}
 
-#invitation::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:url(https://saleevastudio.github.io/boda/relieve-vino.webp) top center/clamp(360px,100vw,640px) auto repeat;filter:grayscale(1) invert(1);mix-blend-mode:multiply;opacity:.34}
+
+#invitation{background:#faf7f0 url(https://saleevastudio.github.io/boda/papel-marfil.webp) center top / clamp(340px,100vw,610px) auto repeat;background-blend-mode:normal}
+#invitation .btn.gold,#invitation .btn.secondary,#invitation .event-card .text-link,#invitation .choice span,#invitation .choice input:checked+span,#invitation .family-member select,#invitation .family-member input,#invitation .preview-note,#invitation #leave,#language,#music,#gate .btn.gold{
+ background:transparent;border:1.5px solid #701d34;color:#60142d;box-shadow:none;text-shadow:none
+}
+#invitation #leave{border-radius:30px;text-decoration:none;padding:10px 22px}
+#invitation .choice input:checked+span{box-shadow:inset 0 0 0 2px #701d34;font-weight:700}
+#invitation .choice input:checked+span::before{content:"✓";margin-right:6px}
+#gate .btn.gold,body:has(#invitation[hidden]) :is(#language,#music){border-color:#b86478;color:#fff9f3}
+#music{z-index:76}
+
 #invitation .inv-footer{padding-bottom:85px}
 #invitation .hero{padding-block:65px}
-#video-player{width:min(100%,440px);margin:12px auto;position:relative;z-index:2;font:14px var(--sans)}
+
