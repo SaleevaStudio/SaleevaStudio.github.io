@@ -63,12 +63,30 @@ function arrange(t,people){
   const sides=saved.map(side=>side.map(id=>people.find(g=>g.id===id)))
   if(blocks.every(b=>sides.some(side=>{const i=side.indexOf(b[0]);return i>=0&&b.every(g=>side.slice(i,i+b.length).includes(g))})))return sides
  }
+ if(saved){
+  const kept=saved.map(side=>side.map(id=>people.find(g=>g.id===id)).filter(Boolean))
+  const old=kept.flat()
+  const missing=blocks.filter(b=>!b.some(g=>old.includes(g)))
+  if(old.length&&old.length+missing.flat().length===people.length&&blocks.every(b=>missing.includes(b)||kept.some(side=>{const indexes=b.map(g=>side.indexOf(g));return Math.min(...indexes)>=0&&Math.max(...indexes)-Math.min(...indexes)===b.length-1}))){
+   for(const block of missing){
+    const i=kept[0].length<=kept[1].length?0:1
+    if(i===0)kept[i].unshift(...block);else kept[i].push(...block)
+   }
+   if(Math.abs(kept[0].length-kept[1].length)<=1)return kept
+  }
+ }
  const choices=new Map([[0,[]]])
  for(const b of blocks)for(const [n,picked] of [...choices])if(!choices.has(n+b.length))choices.set(n+b.length,[...picked,b])
 
  const size=[...choices.keys()].sort((a,b)=>Math.abs(a-Math.ceil(people.length/2))-Math.abs(b-Math.ceil(people.length/2))||b-a)[0]
  const left=choices.get(size)
- return [left.flat(),blocks.filter(b=>!left.includes(b)).flat()]
+ const right=blocks.filter(b=>!left.includes(b))
+ // Prefer individual invitations at the ends of a new plan.
+ const first=left.findIndex(b=>b.length===1)
+ if(first>0)left.unshift(...left.splice(first,1))
+ const last=right.findIndex(b=>b.length===1)
+ if(t.capacity%2===0&&last>=0)right.push(...right.splice(last,1))
+ return [left.flat(),right.flat()]
 }
 function paintTable(t,card){
  const people=state.guests.filter(g=>g.tableId===t.id)
@@ -76,11 +94,15 @@ function paintTable(t,card){
  const head=el('div','row')
  head.append(el('h4','grow',t.name),btn('Editar',()=>openTable(t)))
  const stats=el('p','muted',people.length+' / '+t.capacity+' plazas · '+people.filter(g=>g.status==='yes').length+' sí · '+people.filter(g=>g.status==='pending').length+' pendientes · '+people.filter(g=>g.status==='no').length+' bajas')
- const plan=el('div','imperial'),hint=el('p','plan-hint'),controls=el('div','plan-actions')
- card.append(head,stats,hint,controls,plan)
+ const plan=el('div','chair-map'),hint=el('p','plan-hint'),controls=el('div','plan-actions')
+ const frame=el('div',matchMedia('(max-width:760px)').matches?'plan-frame rotated':'plan-frame')
+ frame.append(plan)
+ const toggle=btn('Girar plano',()=>{frame.classList.toggle('rotated');frame.scrollLeft=0})
+ head.append(toggle)
+ card.append(head,stats,hint,controls,frame)
  function draw(){
   plan.replaceChildren();controls.replaceChildren()
-  hint.textContent=selected?'Selecciona otro grupo para intercambiar posiciones o usa las flechas.':'Toca un nombre para mover a toda la pareja o familia.'
+  hint.textContent=selected?'Selecciona otro grupo para intercambiar posiciones o pulsa Anterior o Siguiente.':'Toca un nombre para mover a toda la pareja o familia.'
   const blocks=sides.map(side=>{const result=[];for(const g of side){if(result.at(-1)?.[0].invitationId!==g.invitationId)result.push([]);result.at(-1).push(g)}return result})
   const limits=[Math.max(sides[0].length,Math.ceil(t.capacity/2)),Math.max(sides[1].length,Math.floor(t.capacity/2))]
   async function save(){
@@ -99,29 +121,42 @@ function paintTable(t,card){
   }
   if(selected){
    const [i,j]=selected
-   for(const [label,d] of [['↑ Subir',-1],['↓ Bajar',1]]){
+   for(const [label,d] of [['Anterior',-1],['Siguiente',1]]){
     const button=btn(label,()=>swap(i,j+d));button.disabled=!blocks[i][j+d];controls.append(button)
    }
    controls.append(btn('Cancelar',()=>{selected=null;draw()}))
   }
+  const lengths=[Math.ceil(t.capacity/2),Math.floor(t.capacity/2)]
+  if(sides[1].length>sides[0].length)lengths.reverse()
+  const lead=lengths[0]>=lengths[1]?0:1
+  const top=el('div','chair-end north'),bottom=el('div','chair-end south')
+  const board=el('div','banquet-board')
+  board.append(el('strong','',t.name),el('span','',t.capacity+' plazas'))
+  plan.append(top,board,bottom)
   for(let i=0;i<2;i++){
-   const col=el('div','seat-column');let pos=0
-   col.append(el('div','side-label','Lado '+(i?'B':'A')+' · '+sides[i].length))
-   blocks[i].forEach((group,j)=>{
-    const active=selected?.[0]===i&&selected[1]===j
-    const box=btn('',()=>{if(selected)swap(i,j);else{selected=[i,j];draw()}},'seat-block'+(active?' chosen':''))
-    box.setAttribute('aria-pressed',String(active))
-    for(const g of group){
-     const seat=el('span','seat '+g.status)
-     seat.append(el('b','', (i?'B':'A')+(++pos)),el('span','',g.name.replace(/^Pendiente · /,'')),el('small','',labels[g.status]))
-     box.append(seat)
-    }
-    col.append(box)
-   })
-   while(pos<limits[i])col.append(el('span','seat vacant',(i?'B':'A')+(++pos)+' · Libre'))
+   const col=el('div','chair-line '+(i?'east':'west'))
+   const slots=blocks[i].flatMap((group,j)=>group.map(g=>({g,j,group})))
+   while(slots.length<lengths[i])slots.push({})
+   const first=i===lead, last=!first&&t.capacity%2===0
+   function chair(item,place,number){
+    const {g,j,group}=item
+    const active=g&&selected?.[0]===i&&selected[1]===j
+    const box=btn('',()=>{if(selected)swap(i,j);else{selected=[i,j];draw()}},'plan-chair '+(g?.status||'empty-chair')+(active?' picked':''))
+    box.disabled=!g
+    box.setAttribute('aria-pressed',String(!!active))
+    const name=g?g.name.replace(/^Pendiente · /,''):'Libre'
+    const tag=el('small','',number)
+    if(group?.length>1)tag.append(el('i','',group.length===2?'Pareja':'Familia'))
+    box.append(tag,el('strong','',name),el('span','',g?labels[g.status]:''))
+    box.title=number+' · '+name
+    place.append(box)
+   }
+   if(first)chair(slots.shift(),top,'Cabecera 1')
+   if(last)chair(slots.pop(),bottom,'Cabecera 2')
+   slots.forEach((item,k)=>chair(item,col,(i?'B':'A')+(k+1)))
    plan.append(col)
-   if(!i)plan.append(el('div','table-runner'))
   }
+
  }
  draw()
 }
