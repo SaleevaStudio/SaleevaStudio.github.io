@@ -19,7 +19,7 @@ function play(){if(!data.settings.musicFile&&!data.settings.musicUrl)return;show
 $('music').onclick=()=>{if($('audio').paused)play();else{$('audio').pause();$('music').classList.remove('playing');$('music').setAttribute('aria-label','Reproducir música');$('music').title='Reproducir música'}};
 $('open').onclick=async()=>{if(!data)return;$('open').disabled=true;play();$('envelope').classList.add('opening');
  scatterPetals().finally(()=>$('petals').replaceChildren());
- if(Element.prototype.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)await new Promise(resolve=>setTimeout(resolve,560));
+ if(Element.prototype.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)await new Promise(resolve=>setTimeout(resolve,1550));
  fillInvitation();show('invitation');
  const motion=Element.prototype.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(motion){
@@ -27,7 +27,7 @@ $('open').onclick=async()=>{if(!data)return;$('open').disabled=true;play();$('en
   gate.classList.add('dissolve')
   gate.style.maskImage=gate.style.webkitMaskImage='linear-gradient(205deg,transparent 36%,#000 58%)'
   gate.style.maskSize=gate.style.webkitMaskSize='100% 300%'
-  const fade=gate.animate([{maskPosition:'0% 100%',webkitMaskPosition:'0% 100%'},{maskPosition:'0% 0%',webkitMaskPosition:'0% 0%',opacity:0}],{duration:3100,easing:'ease-in-out',fill:'forwards'})
+  const fade=gate.animate([{maskPosition:'0% 100%',webkitMaskPosition:'0% 100%'},{maskPosition:'0% 0%',webkitMaskPosition:'0% 0%',opacity:0}],{duration:3200,easing:'ease-in-out',fill:'forwards'})
   fade.finished.catch(()=>{}).then(()=>show('gate',false))
   $('invitation').animate([{opacity:.18},{opacity:1}],{duration:2700,easing:'ease-out'})
  }else show('gate',false);
@@ -80,7 +80,7 @@ async function scatterPetals(){
   const flight=petal.animate(Array.from({length:9},(_,j)=>{
    const t=j/8,x=drift*Math.sin(t*6+i),y=121*t
    return {transform:'translate3d('+x+'vw,'+y+'vh,0) rotate('+(i*31+t*290)+'deg) rotateY('+(65*Math.sin(i+t*10))+'deg)',opacity:j===0||j===8?0:j===7?.28:j===6?.66:.93,filter:j>=6?"blur("+((j-6)*4)+"px)":"none"}
-  }),{duration:2200+Math.random()*800,delay:480+i*44,easing:'linear'})
+  }),{duration:3050+Math.random()*800,delay:480+i*44,easing:'linear'})
   flights.push(flight.finished.catch(()=>{}))
  }
  await Promise.all(flights)

@@ -48,7 +48,7 @@ body{background:#f7ecdf}.gate{min-height:100dvh;color:#fbedda;display:flex;flex-
 :root{
  --wine-roses:url(https://saleevastudio.github.io/boda/rosas-blancas.webp);
  --ivory-roses:url(https://saleevastudio.github.io/boda/rosas-blancas.webp);
- --gold-seal:url(https://saleevastudio.github.io/boda/sello-mg-plata.webp)
+ --gold-seal:url(https://saleevastudio.github.io/boda/lacre-plata.webp)
 }
 #gate{isolation:isolate;background:#460d1a}
 #gate:before,#gate:after,.hero:before,.hero:after{
@@ -251,7 +251,7 @@ html,body,#gate,#invitation{background:var(--claret);color:var(--pearl)}
 
 
 /* Satin silver monogram and lighter, sharply embossed inner paper. */
-#gate #envelope .seal,#gate .wax,#invitation .monogram{
+#gate #envelope .seal,#gate .wax{
  background:var(--gold-seal) center/contain no-repeat;
  filter:drop-shadow(0 5px 5px #28041088);border:0;border-radius:0;padding:0;box-shadow:none
 }
@@ -261,3 +261,10 @@ html,body,#gate,#invitation{background:var(--claret);color:var(--pearl)}
 #invitation{background-color:#b53750;background-blend-mode:normal,darken;--platinum:#f0f1f5;text-shadow:0 1px 3px #370412aa}
 #invitation :is(.btn,.text-link,select,input,.choice input:checked+span,.preview-note){text-shadow:none}
 #invitation .moment>div:before{box-shadow:0 0 0 3px #812139}
+#gate>.horizonte{position:absolute;inset:0;pointer-events:none;z-index:90;opacity:0;background:#390714;transition:opacity .85s ease-in-out}
+#gate:has(.opening)>.horizonte,#gate.dissolve>.horizonte{opacity:1}
+#invitation>.hero-frame{inset:10px;border:1px solid #dfe1eaab;border-radius:26px;box-shadow:inset 0 0 0 4px #55112744,inset 0 0 0 5px #f8f6ff77,0 1px 3px #37071855}
+#invitation>.hero-frame svg{position:absolute;width:clamp(78px,25vw,140px);height:auto;top:2px;left:2px;filter:drop-shadow(0 1px 1px #44091c)}
+#invitation>.hero-frame svg+svg{top:auto;left:auto;bottom:2px;right:2px;transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){#gate>.horizonte{transition:none}}
+#gate>.horizonte::before{content:"";position:absolute;inset:0;margin:auto;height:min(142.11vw,100dvh);width:min(100%,70.37dvh);max-height:100%;aspect-ratio:1052/1495;background:url(https://saleevastudio.github.io/boda/horizonte-mg.webp) center/contain no-repeat;mask-image:linear-gradient(transparent,#000 13% 94%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 13% 94%,transparent)}
